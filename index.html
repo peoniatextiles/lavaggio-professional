@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1F3864">
+<title>Lavaggio Professional</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#F4F6FA;--card:#FFFFFF;--ink:#1A1F2B;--mut:#4A5468;--line:#D5DCE8;--nav:#1F3864;--nav2:#EAF0FA;--ok:#1D6B3A;--okb:#E7F4EC;--err:#B3261E;--errb:#FCE8E6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--nav);color:#fff;padding:12px max(4vw,16px);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header b{font-size:19px;letter-spacing:.3px;margin-right:auto}
+header button{background:transparent;color:#fff;border:1px solid #8FA3C8;min-height:44px;padding:0 12px}
+main{max-width:860px;margin:0 auto;padding:22px max(4vw,16px) 60px;display:flex;flex-direction:column;gap:18px}
+h1{font-size:28px;line-height:1.15;margin:0}h2{font-size:19px;margin:0}
+button,input,select{font:inherit}
+button{border-radius:12px;border:0;cursor:pointer;min-height:52px;padding:0 18px;font-weight:600}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #5B8DEF;outline-offset:2px}
+.pri{background:var(--nav);color:#fff}.sec{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.cli{text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:14px 16px;min-height:80px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.cli.sel{border:3px solid var(--nav)}
+.cli small{color:var(--mut);font-weight:500;font-size:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mut{color:var(--mut);font-size:15px}
+.lock{background:var(--nav2);border-radius:10px;padding:10px 12px;font-size:15px;display:flex;gap:8px;align-items:center}
+.ok{background:var(--okb);color:var(--ok);border-radius:10px;padding:10px 12px;font-size:15px}
+.err{background:var(--errb);color:var(--err);border-radius:10px;padding:10px 12px;font-size:15px}
+table{width:100%;border-collapse:collapse}td,th{padding:10px 6px;border-top:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:13px;color:var(--mut);border:0}
+.n{text-align:right;white-space:nowrap}
+.tot{display:flex;justify-content:space-between;gap:10px}.big{font-size:28px;font-weight:700}
+input.kg,select.kg{min-height:52px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font-size:20px;background:var(--card);color:var(--ink)}
+input.kg{width:150px;text-align:right}
+.qty{width:48px;text-align:center;font-weight:700;font-size:20px}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:10px;justify-content:center}
+.pad button{min-height:64px;font-size:24px}
+.dots{font-size:30px;letter-spacing:10px;text-align:center;min-height:40px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal .card{max-width:440px;width:100%}
+.tk{width:302px;margin:0 auto;background:#fff;color:#000;padding:16px 14px;font-size:13px;display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.tk .s{border-top:1px dashed #000;padding-top:8px}
+.tk .r{display:flex;justify-content:space-between;gap:6px}
+.anul{text-decoration:line-through;opacity:.6}
+.btnlink{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;text-decoration:none;font-weight:600}
+@media print{@page{size:80mm auto;margin:0}header,.noprint,#md{display:none!important}main{padding:0;max-width:none}.tk{box-shadow:none;width:72mm;margin:0 4mm}body{background:#fff}}
+</style>
+</head>
+<body>
+<header id="hd" class="noprint"><b>LAVAGGIO PROFESSIONAL</b></header>
+<main id="app"><p>Conectando…</p></main>
+<div id="md"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, runTransaction, collection, query, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCw1_1rgEBHaNwgc1xIHnnlKJpHda6_srU",
+  authDomain: "lavaggio-apps.firebaseapp.com",
+  projectId: "lavaggio-apps",
+  storageBucket: "lavaggio-apps.firebasestorage.app",
+  messagingSenderId: "435222609861",
+  appId: "1:435222609861:web:71fd0dfb36e96a7516d5ac"
+};
+const fb = initializeApp(firebaseConfig);
+const auth = getAuth(fb);
+const db = getFirestore(fb);
+
+const app = document.getElementById('app'), hd = document.getElementById('hd'), md = document.getElementById('md');
+const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = v => Number(v || 0).toLocaleString('es-ES', {minimumFractionDigits:2, maximumFractionDigits:2});
+const r2 = v => Math.round(v * 100) / 100;
+const pad4 = n => String(n).padStart(4, '0');
+const hoyTxt = () => new Date().toLocaleDateString('es-ES');
+const mesDe = d => d.slice(0, 7);
+async function hashPin(pin) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('lavaggio:' + pin));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+
+let CAT = null, USERS = [], ALB = [];
+let st = {v:'login', user:null, selU:null, pin:'', rama:'H', cli:null, conc:null, paq:[], cnt:{}, kgTxt:'', msg:'', ver:null, mes:new Date().toISOString().slice(0,7), busy:false};
+const byId = id => CAT.clientes.find(c => c.id === id);
+
+function fail(msg) { app.innerHTML = '<div class="err">' + e(msg) + '</div><button class="pri" onclick="location.reload()">Reintentar</button>'; }
+
+async function arrancar() {
+  try {
+    const cRef = doc(db, 'config', 'catalogo'), uRef = doc(db, 'config', 'usuarios');
+    const c = await getDoc(cRef), u = await getDoc(uRef);
+    if (!c.exists() || !u.exists()) { fail('La app está conectada, pero todavía no tiene cargados los clientes y los usuarios. Avisa a Dirección.'); return; }
+    CAT = c.data();
+    USERS = u.data().lista;
+    onSnapshot(uRef, s => { if (s.exists()) { USERS = s.data().lista; if (st.v === 'login' || st.v === 'usuarios') render(); } });
+    onSnapshot(cRef, s => { if (s.exists()) { CAT = s.data(); if (st.v !== 'alb' && st.v !== 'repaso') render(); } });
+    onSnapshot(query(collection(db, 'albaranes'), orderBy('num', 'desc'), limit(500)), s => {
+      ALB = s.docs.map(d => d.data());
+      if (st.v === 'hist' || st.v === 'ticket') render();
+    }, err => console.error(err));
+    render();
+  } catch (x) { console.error(x); fail('No se puede conectar con la base de datos. Comprueba internet. (' + (x.code || x.message) + ')'); }
+}
+onAuthStateChanged(auth, us => { if (us) arrancar(); });
+signInAnonymously(auth).catch(x => fail('No se puede iniciar la sesión de la app. (' + (x.code || x.message) + ')'));
+
+function esc(k, n) { for (const t of CAT.escalas[k].e) if (n <= t[0]) return t[1]; return CAT.escalas[k].e.at(-1)[1]; }
+function calc(c, paq, cnt) {
+  const L = []; let kg = 0;
+  paq.forEach((p, i) => { kg += p.kg; L.push({t:'Paq. ' + (i + 1) + ' · ' + p.c, q:eur(p.kg) + ' kg', p:p.p, i:r2(p.kg * p.p)}); });
+  const grp = {};
+  Object.keys(cnt).forEach(k => { const v = c.pr[k]; if (typeof v === 'string') grp[v] = (grp[v] || 0) + cnt[k]; });
+  Object.keys(cnt).forEach(k => { const n = cnt[k]; if (!n) return; const v = c.pr[k]; const p = typeof v === 'string' ? esc(v, grp[v]) : v; L.push({t:k, q:n + ' ud.', p, i:r2(n * p), e:typeof v === 'string' ? CAT.escalas[v].t : ''}); });
+  if (c.min && kg > 0 && kg < c.min) { const p = paq[0].p; L.push({t:'Ajuste a mínimo ' + c.min + ' kg', q:eur(c.min - kg) + ' kg', p, i:r2((c.min - kg) * p)}); }
+  const sub = r2(L.reduce((a, l) => a + l.i, 0)); let rep = 0, av = '';
+  if (c.rep === 'siempre') { rep = CAT.reparto; av = 'Este cliente paga siempre el reparto.'; }
+  else if (c.rep === 'normal' && sub > 0 && sub < CAT.min35) { rep = CAT.reparto; av = 'No llega a ' + CAT.min35 + ' €: se cobra el reparto.'; }
+  else if (c.rep === 'exento') av = 'Este cliente no paga reparto.';
+  else if (sub >= CAT.min35) av = 'Supera ' + CAT.min35 + ' €: sin cargo de reparto.';
+  if (rep) L.push({t:'Cargo de reparto', q:'', p:rep, i:rep});
+  const tot = r2(sub + rep), base = r2(tot / 1.21);
+  return {L, kg:r2(kg), np:paq.length, tot, base, iva:r2(tot - base), av, rep};
+}
+function resumen(x) {
+  const k = Object.keys(x.kg || {}), p = Object.keys(x.pr || {});
+  if (k.length) return k[0] + ' ' + eur(x.kg[k[0]]) + ' €/kg' + (x.min ? ' · mín. ' + x.min + ' kg' : '');
+  const s = p.find(q => typeof x.pr[q] === 'string');
+  return s ? 'Escala ' + CAT.escalas[x.pr[s]].t : 'Por pieza';
+}
+function head() {
+  if (!st.user) { hd.innerHTML = '<b>LAVAGGIO PROFESSIONAL</b>'; return; }
+  hd.innerHTML = '<b>LAVAGGIO PROFESSIONAL</b><span>' + e(st.user.n) + '</span><button data-a="clientes">Nuevo</button><button data-a="hist">Albaranes</button>' + (st.user.dir ? '<button data-a="precios">Precios</button><button data-a="usuarios">Usuarios</button>' : '') + '<button data-a="salir">Salir</button>';
+}
+function modal(h) { md.innerHTML = h ? '<div class="modal" role="dialog" aria-modal="true"><div class="card">' + h + '</div></div>' : ''; }
+const lockSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+
+function render() {
+  if (!CAT) return;
+  head(); const c = st.cli ? byId(st.cli) : null; let h = '';
+  if (st.v === 'login') {
+    const act = USERS.map((u, i) => ({...u, i})).filter(u => u.activo);
+    h = '<h1>¿Quién eres?</h1><div class="grid">' + act.map(u => '<button class="cli ' + (st.selU === u.i ? 'sel' : '') + '" data-u="' + u.i + '">' + e(u.n) + '<small>' + (u.dir ? 'Dirección' : 'Equipo') + '</small></button>').join('') + '</div>';
+    if (st.selU != null) h += '<div class="card"><h2>PIN de ' + e(USERS[st.selU].n) + '</h2><div class="dots" aria-live="polite">' + ('●'.repeat(st.pin.length) || '&nbsp;') + '</div>' + (st.msg ? '<div class="err">' + e(st.msg) + '</div>' : '') + '<div class="pad">' + [1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k => k === '' ? '<span></span>' : '<button class="sec" data-k="' + k + '" aria-label="' + (k === '⌫' ? 'Borrar' : k) + '">' + k + '</button>').join('') + '</div></div>';
+  }
+  if (st.v === 'clientes') {
+    const ls = CAT.clientes.filter(x => x.rama === st.rama);
+    h = '<h1>¿Para qué cliente es el albarán?</h1><div class="tabs"><button class="' + (st.rama === 'H' ? 'pri' : 'sec') + '" data-r="H">Hostelería</button><button class="' + (st.rama === 'S' ? 'pri' : 'sec') + '" data-r="S">Salud y estética</button></div><div class="grid">' + ls.map(x => '<button class="cli" data-c="' + e(x.id) + '" ' + (x.pend ? 'disabled' : '') + '>' + e(x.n) + '<small>' + (x.pend ? 'Precios pendientes' : e(resumen(x))) + '</small></button>').join('') + '</div>';
+  }
+  if (st.v === 'alb') {
+    const R = calc(c, st.paq, st.cnt), kc = Object.keys(c.kg || {}), pc = Object.keys(c.pr || {});
+    h = '<div class="card"><div class="row"><div style="flex:1"><h1>' + e(c.n) + '</h1><div class="mut">' + e(c.r || '') + ' · ' + (c.rama === 'H' ? 'Hostelería' : 'Salud y estética') + '</div></div><button class="sec" data-a="cancel">Cancelar</button></div><div class="lock">' + lockSvg + 'Precios fijos de la tarifa de este cliente. Aquí no se pueden cambiar.</div></div>';
+    if (kc.length) h += '<div class="card"><h2>Paquetes por kilos</h2>' + (st.paq.length ? '<table><tr><th>Paq.</th><th>Concepto</th><th class="n">Kilos</th><th class="n">Importe</th><th></th></tr>' + st.paq.map((p, i) => '<tr><td>' + (i + 1) + '</td><td>' + e(p.c) + '</td><td class="n">' + eur(p.kg) + ' kg</td><td class="n">' + eur(r2(p.kg * p.p)) + ' €</td><td class="n"><button class="sec" style="min-height:44px" data-del="' + i + '" aria-label="Quitar paquete ' + (i + 1) + '">Quitar</button></td></tr>').join('') + '</table>' : '<p class="mut">Aún no hay paquetes.</p>') + '<div class="row">' + kc.map(k => '<button class="' + (st.conc === k ? 'pri' : 'sec') + '" data-conc="' + e(k) + '">' + e(k) + ' <small style="font-weight:500">' + eur(c.kg[k]) + ' €/kg</small></button>').join('') + '</div><div class="row"><label for="kg">Kilos del paquete</label><input id="kg" class="kg" inputmode="decimal" autocomplete="off" value="' + e(st.kgTxt) + '" placeholder="0,00"><button class="pri" data-a="addp">+ Añadir paquete</button></div>' + (st.msg ? '<div class="err">' + e(st.msg) + '</div>' : '') + '</div>';
+    if (pc.length) h += '<div class="card"><h2>Prendas por unidades</h2>' + pc.map(k => { const v = c.pr[k], n = st.cnt[k] || 0; return '<div class="row"><span style="flex:1">' + e(k) + '<br><small class="mut">' + (typeof v === 'string' ? 'Precio por escala (' + e(CAT.escalas[v].t) + ')' : eur(v) + ' € / ud.') + '</small></span><button class="sec" data-m="' + e(k) + '" aria-label="Quitar una ' + e(k) + '">−</button><span class="qty">' + n + '</span><button class="sec" data-p="' + e(k) + '" aria-label="Añadir una ' + e(k) + '">+</button></div>'; }).join('') + '</div>';
+    h += totales(R) + '<button class="pri" data-a="repaso" ' + (R.L.length ? '' : 'disabled') + '>Repasar y guardar</button>';
+  }
+  if (st.v === 'repaso') {
+    const R = calc(c, st.paq, st.cnt);
+    h = '<p class="mut">Comprueba que todo está bien antes de guardar.</p><div class="card" style="border:3px solid var(--nav)"><div class="mut">Cliente</div><h1 style="font-size:36px">' + e(c.n) + '</h1></div>' + lineas(R) + totales(R) + '<div class="row"><button class="sec" data-a="volver" style="flex:1">Volver y corregir</button><button class="pri" data-a="guardar" style="flex:1" ' + (st.busy ? 'disabled' : '') + '>' + (st.busy ? 'Guardando…' : 'Confirmar y guardar') + '</button></div>' + (st.msg ? '<div class="err">' + e(st.msg) + '</div>' : '');
+  }
+  if (st.v === 'ticket') {
+    const a = ALB.find(x => x.num === st.ver);
+    h = a ? ticket(a) + '<div class="row noprint"><button class="pri" data-a="print" style="flex:1">Imprimir</button><a class="sec btnlink" style="flex:1" href="' + wa(a) + '" target="_blank" rel="noopener">Enviar por WhatsApp</a></div><button class="sec noprint" data-a="clientes">Nuevo albarán</button>' : '<p>Cargando albarán…</p>';
+  }
+  if (st.v === 'hist') {
+    const meses = [...new Set(ALB.map(a => mesDe(a.fecha)))].sort().reverse(); if (!meses.includes(st.mes)) meses.unshift(st.mes);
+    const ls = ALB.filter(a => mesDe(a.fecha) === st.mes);
+    const porCli = {}; ls.filter(a => !a.anul).forEach(a => { porCli[a.cn] = porCli[a.cn] || {n:0, t:0, kg:0}; porCli[a.cn].n++; porCli[a.cn].t += a.R.tot; porCli[a.cn].kg += a.R.kg || 0; });
+    h = '<h1>Albaranes</h1><div class="row"><label for="mes">Mes</label><select id="mes" class="kg">' + meses.map(m => '<option ' + (m === st.mes ? 'selected' : '') + '>' + e(m) + '</option>').join('') + '</select></div>';
+    if (st.user.dir && Object.keys(porCli).length) h += '<div class="card"><h2>Resumen del mes por cliente</h2><table><tr><th>Cliente</th><th class="n">Albaranes</th><th class="n">Kilos</th><th class="n">Total</th></tr>' + Object.entries(porCli).sort((a, b) => b[1].t - a[1].t).map(([k, v]) => '<tr><td>' + e(k) + '</td><td class="n">' + v.n + '</td><td class="n">' + eur(v.kg) + '</td><td class="n">' + eur(v.t) + ' €</td></tr>').join('') + '</table></div>';
+    h += ls.length ? '<div class="card"><table><tr><th>N.º</th><th>Fecha</th><th>Cliente</th><th class="n">Total</th><th></th></tr>' + ls.map(a => '<tr class="' + (a.anul ? 'anul' : '') + '"><td>' + pad4(a.num) + '</td><td>' + e(a.fechaTxt) + '</td><td>' + e(a.cn) + '<br><small class="mut">' + e(a.u) + '</small>' + (a.anul ? '<br><small>Anulado: ' + e(a.anul) + '</small>' : '') + '</td><td class="n">' + eur(a.R.tot) + ' €</td><td class="n"><button class="sec" style="min-height:44px" data-ver="' + a.num + '">Ver</button>' + (st.user.dir && !a.anul ? ' <button class="sec" style="min-height:44px" data-anu="' + a.num + '">Anular</button>' : '') + '</td></tr>').join('') + '</table></div>' : '<p class="mut">No hay albaranes en este mes.</p>';
+  }
+  if (st.v === 'precios') {
+    h = '<h1>Precios</h1><p class="mut">Solo Dirección. Próximamente se podrán cambiar aquí, con fecha "vale desde".</p><div class="card"><h2>Escalas de salud (por recogida y centro)</h2><table><tr><th>Escala</th><th>Tramos</th></tr>' + Object.values(CAT.escalas).map(x => '<tr><td>' + e(x.t) + '</td><td>' + x.e.map((t, i) => (i === x.e.length - 1 ? 'resto' : 'hasta ' + t[0]) + ': ' + eur(t[1]) + ' €').join(' · ') + '</td></tr>').join('') + '</table></div><div class="card"><h2>Clientes</h2><table><tr><th>Cliente</th><th>Tarifa</th><th>Reparto</th></tr>' + CAT.clientes.map(x => '<tr><td>' + e(x.n) + '</td><td>' + (x.pend ? 'Pendiente' : e(resumen(x))) + '</td><td>' + (x.rep === 'exento' ? 'No paga' : x.rep === 'siempre' ? 'Siempre' : 'Si &lt; ' + CAT.min35 + ' €') + (x.min ? ' · mín. ' + x.min + ' kg' : '') + '</td></tr>').join('') + '</table><p class="mut">Cargo de reparto: ' + eur(CAT.reparto) + ' € (provisional).</p></div>';
+  }
+  if (st.v === 'usuarios') {
+    h = '<h1>Usuarios</h1><p class="mut">Cambia el PIN de cada persona o desactiva a quien ya no trabaje (por ejemplo, "Auxiliar" fuera de temporada).</p><div class="card"><table><tr><th>Persona</th><th>Nivel</th><th></th></tr>' + USERS.map((u, i) => '<tr><td>' + e(u.n) + (u.activo ? '' : ' <small class="mut">(desactivado)</small>') + '</td><td>' + (u.dir ? 'Dirección' : 'Equipo') + '</td><td class="n"><button class="sec" style="min-height:44px" data-pin="' + i + '">Cambiar PIN</button> ' + (u.dir ? '' : '<button class="sec" style="min-height:44px" data-act="' + i + '">' + (u.activo ? 'Desactivar' : 'Activar') + '</button>') + '</td></tr>').join('') + '</table></div>';
+  }
+  app.innerHTML = h;
+  const k = document.getElementById('kg'); if (k) { k.oninput = () => { st.kgTxt = k.value; }; k.onkeydown = ev => { if (ev.key === 'Enter') addP(); }; }
+  const ms = document.getElementById('mes'); if (ms) ms.onchange = () => { st.mes = ms.value; render(); };
+}
+function lineas(R) { return '<div class="card"><table><tr><th>Concepto</th><th class="n">Cant.</th><th class="n">Precio</th><th class="n">Importe</th></tr>' + R.L.map(l => '<tr><td>' + e(l.t) + (l.e ? '<br><small class="mut">' + e(l.e) + '</small>' : '') + '</td><td class="n">' + e(l.q) + '</td><td class="n">' + eur(l.p) + '</td><td class="n">' + eur(l.i) + ' €</td></tr>').join('') + '</table></div>'; }
+function totales(R) { return '<div class="card" style="border:2px solid var(--nav)">' + (R.np ? '<div class="tot"><span>' + R.np + ' paquete' + (R.np > 1 ? 's' : '') + ' · ' + eur(R.kg) + ' kg</span></div>' : '') + '<div class="tot mut"><span>Base</span><span>' + eur(R.base) + ' €</span></div><div class="tot mut"><span>IVA 21 %</span><span>' + eur(R.iva) + ' €</span></div><div class="tot big"><span>TOTAL</span><span>' + eur(R.tot) + ' €</span></div>' + (R.av && R.L.length ? '<div class="' + (R.rep ? 'err' : 'ok') + '">' + e(R.av) + '</div>' : '') + '</div>'; }
+function ticket(a) { const R = a.R; return '<div class="tk"><div style="text-align:center"><div style="font-size:17px;font-weight:700">LAVAGGIO PROFESSIONAL</div><div>Peonia Textiles SL</div></div><div class="s"><b style="font-size:16px">ALBARÁN N.º ' + pad4(a.num) + '</b>' + (a.anul ? ' <b>· ANULADO</b>' : '') + '<br>Fecha: ' + e(a.fechaTxt) + '</div><div class="s"><b>' + e(a.cn) + '</b>' + (a.cr ? '<br>' + e(a.cr) : '') + '</div><div class="s">' + R.L.map(l => '<div class="r"><span>' + e(l.t) + '<br><small>' + e(l.q) + (l.q ? ' × ' : '') + eur(l.p) + '</small></span><span>' + eur(l.i) + '</span></div>').join('') + (R.np ? '<b>' + R.np + ' paquete' + (R.np > 1 ? 's' : '') + ' · ' + eur(R.kg) + ' kg</b>' : '') + '</div><div class="s"><div class="r"><span>Base</span><span>' + eur(R.base) + ' €</span></div><div class="r"><span>IVA 21 %</span><span>' + eur(R.iva) + ' €</span></div><div class="r" style="font-size:19px;font-weight:700"><span>TOTAL</span><span>' + eur(R.tot) + ' €</span></div></div><div class="s">Recibido por:<br><br>______________________</div><div style="text-align:center;font-size:11px">Albarán · no es factura · Hecho por ' + e(a.u) + '</div></div>'; }
+function wa(a) { const t = 'Lavaggio Professional · Albarán ' + pad4(a.num) + ' · ' + a.fechaTxt + '\n' + a.cn + '\n' + a.R.L.map(l => l.t + ': ' + eur(l.i) + ' €').join('\n') + '\nTOTAL: ' + eur(a.R.tot) + ' € (IVA incl.)'; return 'https://wa.me/?text=' + encodeURIComponent(t); }
+
+function addP() {
+  const v = parseFloat(String(st.kgTxt).replace(',', '.')); st.msg = '';
+  if (!st.conc) { st.msg = 'Elige primero el concepto.'; return render(); }
+  if (!(v > 0)) { st.msg = 'Escribe los kilos del paquete (por ejemplo 15,12).'; return render(); }
+  const go = () => { st.paq.push({c:st.conc, kg:r2(v), p:byId(st.cli).kg[st.conc]}); st.kgTxt = ''; modal(''); render(); const k = document.getElementById('kg'); if (k) k.focus(); };
+  if (v > 40) { modal('<h2>¿Seguro?</h2><p>Has puesto <b>' + eur(v) + ' kg</b> en un solo paquete. Es mucho para una bolsa.</p><div class="row"><button class="sec" data-a="nomod" style="flex:1">Corregir</button><button class="pri" id="si" style="flex:1">Sí, es correcto</button></div>'); document.getElementById('si').onclick = go; return; }
+  go();
+}
+async function guardar() {
+  if (st.busy) return; st.busy = true; st.msg = ''; render();
+  const c = byId(st.cli), R = calc(c, st.paq, st.cnt), ahora = new Date();
+  try {
+    const num = await runTransaction(db, async tx => {
+      const ref = doc(db, 'contadores', 'albaranes'); const s = await tx.get(ref);
+      const n = (s.exists() ? s.data().n : 0) + 1;
+      tx.set(ref, {n});
+      tx.set(doc(db, 'albaranes', pad4(n)), {num:n, fecha:ahora.toISOString().slice(0, 10), fechaTxt:ahora.toLocaleDateString('es-ES'), cid:c.id, cn:c.n, cr:c.r || '', rama:c.rama, u:st.user.n, R, creado:serverTimestamp()});
+      return n;
+    });
+    st.ver = num; st.v = 'ticket'; st.paq = []; st.cnt = {}; st.cli = null;
+  } catch (x) { console.error(x); st.msg = 'No se ha podido guardar. Comprueba internet y vuelve a pulsar "Confirmar y guardar". (' + (x.code || x.message) + ')'; }
+  st.busy = false; render();
+}
+function salirConfirm(dest) {
+  if (st.v === 'alb' && (st.paq.length || Object.values(st.cnt).some(x => x))) {
+    modal('<h2>¿Salir sin guardar?</h2><p>Se perderá el albarán que estás haciendo.</p><div class="row"><button class="sec" data-a="nomod" style="flex:1">Seguir con él</button><button class="pri" id="sal" style="flex:1">Salir sin guardar</button></div>');
+    document.getElementById('sal').onclick = () => { modal(''); st.paq = []; st.cnt = {}; st.cli = null; dest(); render(); };
+    return;
+  }
+  st.cli = null; dest(); render();
+}
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.u != null) { st.selU = +d.u; st.pin = ''; st.msg = ''; return render(); }
+  if (d.k != null) {
+    if (d.k === '⌫') st.pin = st.pin.slice(0, -1); else if (st.pin.length < 4) st.pin += d.k; st.msg = '';
+    if (st.pin.length === 4) { const h = await hashPin(st.pin); if (h === USERS[st.selU].pin) { st.user = USERS[st.selU]; st.v = 'clientes'; st.selU = null; } else st.msg = 'PIN incorrecto. Prueba otra vez.'; st.pin = ''; }
+    return render();
+  }
+  if (d.r) { st.rama = d.r; return render(); }
+  if (d.c) { const c = byId(d.c); st.cli = d.c; st.paq = []; st.cnt = {}; st.kgTxt = ''; st.msg = ''; st.conc = Object.keys(c.kg || {})[0] || null; st.v = 'alb'; return render(); }
+  if (d.conc) { st.conc = d.conc; return render(); }
+  if (d.del != null) { st.paq.splice(+d.del, 1); return render(); }
+  if (d.p) { st.cnt[d.p] = (st.cnt[d.p] || 0) + 1; return render(); }
+  if (d.m) { st.cnt[d.m] = Math.max(0, (st.cnt[d.m] || 0) - 1); return render(); }
+  if (d.ver) { st.ver = +d.ver; st.v = 'ticket'; return render(); }
+  if (d.anu) {
+    const n = +d.anu;
+    modal('<h2>Anular albarán ' + pad4(n) + '</h2><label for="mot">Motivo</label><input id="mot" class="kg" style="width:100%;text-align:left" autocomplete="off"><div class="row"><button class="sec" data-a="nomod" style="flex:1">No anular</button><button class="pri" id="okan" style="flex:1">Anular</button></div>');
+    document.getElementById('okan').onclick = async () => { const m = document.getElementById('mot').value.trim(); if (!m) { document.getElementById('mot').focus(); return; } try { await updateDoc(doc(db, 'albaranes', pad4(n)), {anul:m, anulPor:st.user.n, anulFecha:new Date().toISOString()}); modal(''); } catch (x) { alertBox('No se ha podido anular. (' + (x.code || x.message) + ')'); } };
+    return;
+  }
+  if (d.pin != null) {
+    const i = +d.pin;
+    modal('<h2>Nuevo PIN de ' + e(USERS[i].n) + '</h2><label for="np">4 cifras</label><input id="np" class="kg" style="width:100%" inputmode="numeric" maxlength="4" autocomplete="off"><div class="row"><button class="sec" data-a="nomod" style="flex:1">Cancelar</button><button class="pri" id="okpin" style="flex:1">Guardar PIN</button></div>');
+    document.getElementById('okpin').onclick = async () => { const v = document.getElementById('np').value.trim(); if (!/^\d{4}$/.test(v)) { document.getElementById('np').focus(); return; } const lista = USERS.map(u => ({...u})); lista[i].pin = await hashPin(v); await setDoc(doc(db, 'config', 'usuarios'), {lista}); modal(''); };
+    return;
+  }
+  if (d.act != null) { const lista = USERS.map(u => ({...u})); lista[+d.act].activo = !lista[+d.act].activo; await setDoc(doc(db, 'config', 'usuarios'), {lista}); return; }
+  const a = d.a; if (!a) return;
+  if (a === 'nomod') return modal('');
+  if (a === 'salir') { st = {...st, v:'login', user:null, selU:null, pin:'', cli:null, paq:[], cnt:{}, msg:''}; return render(); }
+  if (['clientes', 'hist', 'precios', 'usuarios'].includes(a)) return salirConfirm(() => { st.v = a; });
+  if (a === 'cancel') { st.paq = []; st.cnt = {}; st.cli = null; st.v = 'clientes'; return render(); }
+  if (a === 'addp') return addP();
+  if (a === 'repaso') { st.msg = ''; st.v = 'repaso'; return render(); }
+  if (a === 'volver') { st.v = 'alb'; return render(); }
+  if (a === 'guardar') return guardar();
+  if (a === 'print') return window.print();
+});
+function alertBox(m) { modal('<div class="err">' + e(m) + '</div><button class="pri" data-a="nomod">Cerrar</button>'); }
+</script>
+</body>
+</html>
