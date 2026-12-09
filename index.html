@@ -50,7 +50,9 @@ input.kg{width:150px;text-align:right}
 .tk .r{display:flex;justify-content:space-between;gap:6px}
 .anul{text-decoration:line-through;opacity:.6}
 .btnlink{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;text-decoration:none;font-weight:600}
-@media print{@page{size:80mm auto;margin:0}header,.noprint,#md{display:none!important}main{padding:0;max-width:none}.tk{box-shadow:none;width:72mm;margin:0 4mm}body{background:#fff}}
+.rep{background:#fff;color:#000;padding:18px;font-size:13px}.rep table{width:100%;border-collapse:collapse}.rep th,.rep td{border-bottom:1px solid #ccc;padding:5px 4px;text-align:left;vertical-align:top}.rep .n{text-align:right;white-space:nowrap}.rep tr.tot td{border-top:2px solid #000;font-weight:700}
+@media print{body.a4 .rep{padding:0;font-size:11pt}body.a4 main{max-width:none}
+@page{size:80mm auto;margin:0}header,.noprint,#md{display:none!important}main{padding:0;max-width:none}.tk{box-shadow:none;width:72mm;margin:0 4mm}body{background:#fff}}
 </style>
 </head>
 <body>
@@ -84,6 +86,31 @@ const did = n => n < 0 ? 'T' + (-n) : pad4(n);
 const ord = (x, y) => (y.fecha || '').localeCompare(x.fecha || '') || ((y.tinto || y.num) - (x.tinto || x.num));
 const hoyTxt = () => new Date().toLocaleDateString('es-ES');
 const mesDe = d => d.slice(0, 7);
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const mesTxt = m => MESES[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4);
+const pzas = a => a.R.L.reduce((t, l) => { const m = /^(\d+)\s*ud/.exec(l.q || ''); return t + (m ? +m[1] : 0); }, 0);
+function detalle(a) {
+  const g = {}, o = [];
+  a.R.L.forEach(l => { const q = l.q || ''; const t = l.t.replace(/^Paq\. \d+ · /, '').replace(/ \(kg\)$/, '');
+    if (/kg$/.test(q)) { g[t] = g[t] || {kg:0, n:0}; g[t].kg += parseFloat(q.replace(',', '.')); g[t].n++; }
+    else if (/ud/.test(q)) o.push(t + ' ' + parseInt(q));
+    else o.push(t + ' ' + eur(l.i) + ' €'); });
+  return Object.entries(g).map(([t, v]) => t + ' ' + eur(v.kg) + ' kg (' + v.n + ' paq.)').concat(o).join(' · ');
+}
+function resumenCli(cid, mes) {
+  const ls = ALB.filter(a => a.cid === cid && mesDe(a.fecha) === mes && !a.anul).sort((x, y) => (x.fecha || '').localeCompare(y.fecha || '') || ((x.tinto || x.num) - (y.tinto || y.num)));
+  const c = byId(cid) || {}, nom = ls[0] ? ls[0].cn : (c.n || ''), rs = (ls[0] && ls[0].cr) || c.r || '';
+  let kg = 0, pz = 0, tot = 0, base = 0, iva = 0;
+  const filas = ls.map(a => { kg += a.R.kg || 0; pz += pzas(a); tot += a.R.tot; base += a.R.base; iva += a.R.iva;
+    return '<tr><td>' + lbl(a) + '</td><td>' + e(a.fechaTxt) + '</td><td>' + e(detalle(a)) + '</td><td class="n">' + (a.R.kg ? eur(a.R.kg) : '') + '</td><td class="n">' + (pzas(a) || '') + '</td><td class="n">' + eur(a.R.tot) + ' €</td></tr>'; }).join('');
+  return '<div class="rep"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><div style="font-size:18px;font-weight:700">LAVAGGIO PROFESSIONAL</div><div>Peonia Textiles SL</div></div><div style="text-align:right"><b>Resumen de albaranes</b><br>' + e(mesTxt(mes)) + '</div></div>'
+    + '<div style="margin:14px 0"><div style="font-size:20px;font-weight:700">' + e(nom) + '</div>' + (rs ? '<div>' + e(rs) + '</div>' : '') + '</div>'
+    + (ls.length ? '<table><tr><th>Albarán</th><th>Fecha</th><th>Detalle</th><th class="n">Kilos</th><th class="n">Piezas</th><th class="n">Total</th></tr>' + filas
+    + '<tr class="tot"><td colspan="3">' + ls.length + (ls.length > 1 ? ' albaranes' : ' albarán') + '</td><td class="n">' + (kg ? eur(kg) : '') + '</td><td class="n">' + (pz || '') + '</td><td class="n">' + eur(tot) + ' €</td></tr></table>'
+    + '<table style="width:auto;margin:14px 0 0 auto"><tr><td>Base imponible</td><td class="n">' + eur(base) + ' €</td></tr><tr><td>IVA 21 %</td><td class="n">' + eur(iva) + ' €</td></tr><tr class="tot"><td>TOTAL</td><td class="n">' + eur(tot) + ' €</td></tr></table>'
+    : '<p>No hay albaranes de este cliente en ' + e(mesTxt(mes)) + '.</p>')
+    + '<p style="font-size:11px;margin-top:14px">Precios con IVA incluido. Documento informativo: no es factura.</p></div>';
+}
 async function hashPin(pin) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('lavaggio:' + pin));
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -175,10 +202,17 @@ function render() {
   if (st.v === 'hist') {
     const meses = [...new Set(ALB.map(a => mesDe(a.fecha)))].sort().reverse(); if (!meses.includes(st.mes)) meses.unshift(st.mes);
     const ls = ALB.filter(a => mesDe(a.fecha) === st.mes).sort(ord);
-    const porCli = {}; ls.filter(a => !a.anul).forEach(a => { porCli[a.cn] = porCli[a.cn] || {n:0, t:0, kg:0}; porCli[a.cn].n++; porCli[a.cn].t += a.R.tot; porCli[a.cn].kg += a.R.kg || 0; });
+    const porCli = {}; ls.filter(a => !a.anul).forEach(a => { porCli[a.cid] = porCli[a.cid] || {cn:a.cn, n:0, t:0, kg:0, pz:0}; porCli[a.cid].n++; porCli[a.cid].t += a.R.tot; porCli[a.cid].kg += a.R.kg || 0; porCli[a.cid].pz += pzas(a); });
     h = '<h1>Albaranes</h1><div class="row"><label for="mes">Mes</label><select id="mes" class="kg">' + meses.map(m => '<option ' + (m === st.mes ? 'selected' : '') + '>' + e(m) + '</option>').join('') + '</select></div>';
-    if (st.user.dir && Object.keys(porCli).length) h += '<div class="card"><h2>Resumen del mes por cliente</h2><table><tr><th>Cliente</th><th class="n">Albaranes</th><th class="n">Kilos</th><th class="n">Total</th></tr>' + Object.entries(porCli).sort((a, b) => b[1].t - a[1].t).map(([k, v]) => '<tr><td>' + e(k) + '</td><td class="n">' + v.n + '</td><td class="n">' + eur(v.kg) + '</td><td class="n">' + eur(v.t) + ' €</td></tr>').join('') + '</table></div>';
+    if (st.user.dir && Object.keys(porCli).length) h += '<div class="card"><h2>Resumen del mes por cliente</h2><p class="mut">Pulsa un cliente para ver e imprimir su resumen.</p><table><tr><th>Cliente</th><th class="n">Albaranes</th><th class="n">Kilos</th><th class="n">Piezas</th><th class="n">Total</th></tr>' + Object.entries(porCli).sort((a, b) => b[1].t - a[1].t).map(([k, v]) => '<tr><td><button class="sec" style="min-height:44px;text-align:left" data-rc="' + e(k) + '">' + e(v.cn) + '</button></td><td class="n">' + v.n + '</td><td class="n">' + (v.kg ? eur(v.kg) : '') + '</td><td class="n">' + (v.pz || '') + '</td><td class="n">' + eur(v.t) + ' €</td></tr>').join('') + '</table></div>';
     h += ls.length ? '<div class="card"><table><tr><th>N.º</th><th>Fecha</th><th>Cliente</th><th class="n">Total</th><th></th></tr>' + ls.map(a => '<tr class="' + (a.anul ? 'anul' : '') + '"><td>' + lbl(a) + '</td><td>' + e(a.fechaTxt) + '</td><td>' + e(a.cn) + '<br><small class="mut">' + e(a.u) + '</small>' + (a.anul ? '<br><small>Anulado: ' + e(a.anul) + '</small>' : '') + '</td><td class="n">' + eur(a.R.tot) + ' €</td><td class="n"><button class="sec" style="min-height:44px" data-ver="' + a.num + '">Ver</button>' + (st.user.dir && !a.anul ? ' <button class="sec" style="min-height:44px" data-anu="' + a.num + '">Anular</button>' : '') + '</td></tr>').join('') + '</table></div>' : '<p class="mut">No hay albaranes en este mes.</p>';
+  }
+  if (st.v === 'resumen') {
+    const cids = [...new Set(ALB.filter(a => mesDe(a.fecha) === st.mes && !a.anul).map(a => a.cid))];
+    const nm = id => { const a = ALB.find(x => x.cid === id); return a ? a.cn : id; };
+    h = '<div class="row noprint"><button class="sec" data-a="hist">← Albaranes</button><select id="rcsel" class="kg" style="flex:1">' + cids.sort((x, y) => nm(x).localeCompare(nm(y))).map(id => '<option value="' + e(id) + '" ' + (id === st.rc ? 'selected' : '') + '>' + e(nm(id)) + '</option>').join('') + '</select></div>'
+      + '<div class="card" style="padding:0;overflow:auto">' + resumenCli(st.rc, st.mes) + '</div>'
+      + '<div class="row noprint"><button class="pri" data-a="printrep" style="flex:1">Imprimir o guardar en PDF</button></div><p class="mut noprint">Para el PDF: en "Destino" elige "Guardar como PDF".</p>';
   }
   if (st.v === 'precios') {
     h = '<h1>Precios</h1><p class="mut">Solo Dirección. Próximamente se podrán cambiar aquí, con fecha "vale desde".</p><div class="card"><h2>Escalas de salud (por recogida y centro)</h2><table><tr><th>Escala</th><th>Tramos</th></tr>' + Object.values(CAT.escalas).map(x => '<tr><td>' + e(x.t) + '</td><td>' + x.e.map((t, i) => (i === x.e.length - 1 ? 'resto' : 'hasta ' + t.h) + ': ' + eur(t.p) + ' €').join(' · ') + '</td></tr>').join('') + '</table></div><div class="card"><h2>Clientes</h2><table><tr><th>Cliente</th><th>Tarifa</th><th>Reparto</th></tr>' + CAT.clientes.map(x => '<tr><td>' + e(x.n) + '</td><td>' + (x.pend ? 'Pendiente' : e(resumen(x))) + '</td><td>' + (x.rep === 'exento' ? 'No paga' : x.rep === 'siempre' ? 'Siempre' : 'Si &lt; ' + CAT.min35 + ' €') + (x.min ? ' · mín. ' + x.min + ' kg' : '') + '</td></tr>').join('') + '</table><p class="mut">Cargo de reparto: ' + eur(CAT.reparto) + ' € (provisional).</p></div>';
@@ -189,6 +223,7 @@ function render() {
   app.innerHTML = h;
   const k = document.getElementById('kg'); if (k) { k.oninput = () => { st.kgTxt = k.value; }; k.onkeydown = ev => { if (ev.key === 'Enter') addP(); }; }
   const ms = document.getElementById('mes'); if (ms) ms.onchange = () => { st.mes = ms.value; render(); };
+  const rs = document.getElementById('rcsel'); if (rs) rs.onchange = () => { st.rc = rs.value; render(); };
 }
 function lineas(R) { return '<div class="card"><table><tr><th>Concepto</th><th class="n">Cant.</th><th class="n">Precio</th><th class="n">Importe</th></tr>' + R.L.map(l => '<tr><td>' + e(l.t) + (l.e ? '<br><small class="mut">' + e(l.e) + '</small>' : '') + '</td><td class="n">' + e(l.q) + '</td><td class="n">' + eur(l.p) + '</td><td class="n">' + eur(l.i) + ' €</td></tr>').join('') + '</table></div>'; }
 function totales(R) { return '<div class="card" style="border:2px solid var(--nav)">' + (R.np ? '<div class="tot"><span>' + R.np + ' paquete' + (R.np > 1 ? 's' : '') + ' · ' + eur(R.kg) + ' kg</span></div>' : '') + '<div class="tot mut"><span>Base</span><span>' + eur(R.base) + ' €</span></div><div class="tot mut"><span>IVA 21 %</span><span>' + eur(R.iva) + ' €</span></div><div class="tot big"><span>TOTAL</span><span>' + eur(R.tot) + ' €</span></div>' + (R.av && R.L.length ? '<div class="' + (R.rep ? 'err' : 'ok') + '">' + e(R.av) + '</div>' : '') + '</div>'; }
@@ -243,6 +278,7 @@ document.addEventListener('click', async ev => {
   if (d.p) { st.cnt[d.p] = (st.cnt[d.p] || 0) + 1; return render(); }
   if (d.m) { st.cnt[d.m] = Math.max(0, (st.cnt[d.m] || 0) - 1); return render(); }
   if (d.ver) { st.ver = +d.ver; st.v = 'ticket'; return render(); }
+  if (d.rc) { st.rc = d.rc; st.v = 'resumen'; return render(); }
   if (d.anu) {
     const n = +d.anu;
     modal('<h2>Anular albarán ' + (n < 0 ? 'T-' + (-n) : pad4(n)) + '</h2><label for="mot">Motivo</label><input id="mot" class="kg" style="width:100%;text-align:left" autocomplete="off"><div class="row"><button class="sec" data-a="nomod" style="flex:1">No anular</button><button class="pri" id="okan" style="flex:1">Anular</button></div>');
@@ -266,6 +302,11 @@ document.addEventListener('click', async ev => {
   if (a === 'volver') { st.v = 'alb'; return render(); }
   if (a === 'guardar') return guardar();
   if (a === 'print') return window.print();
+  if (a === 'printrep') {
+    const stl = document.createElement('style'); stl.textContent = '@media print{@page{size:A4;margin:14mm}}'; document.head.appendChild(stl); document.body.classList.add('a4');
+    const fin = () => { stl.remove(); document.body.classList.remove('a4'); window.removeEventListener('afterprint', fin); };
+    window.addEventListener('afterprint', fin); window.print(); setTimeout(fin, 60000); return;
+  }
 });
 function alertBox(m) { modal('<div class="err">' + e(m) + '</div><button class="pri" data-a="nomod">Cerrar</button>'); }
 </script>
