@@ -121,6 +121,7 @@ function calc(c, paq, cnt) {
   const grp = {};
   Object.keys(cnt).forEach(k => { const v = c.pr[k]; if (typeof v === 'string') grp[v] = (grp[v] || 0) + cnt[k]; });
   Object.keys(cnt).forEach(k => { const n = cnt[k]; if (!n) return; const v = c.pr[k]; const p = typeof v === 'string' ? esc(v, grp[v]) : v; L.push({t:k, q:n + ' ud.', p, i:r2(n * p), e:typeof v === 'string' ? CAT.escalas[v].t : ''}); });
+  if (c.aj && c.aj.i) L.push({t:c.aj.t, q:'', p:c.aj.i, i:r2(c.aj.i)});
   if (c.min && kg > 0 && kg < c.min) { const p = paq[0].p; L.push({t:'Ajuste a mínimo ' + c.min + ' kg', q:eur(c.min - kg) + ' kg', p, i:r2((c.min - kg) * p)}); }
   const sub = r2(L.reduce((a, l) => a + l.i, 0)); let rep = 0, av = '';
   if (c.rep === 'siempre') { rep = CAT.reparto; av = 'Este cliente paga siempre el reparto.'; }
@@ -208,7 +209,9 @@ async function guardar() {
   try {
     const num = await runTransaction(db, async tx => {
       const ref = doc(db, 'contadores', 'albaranes'); const s = await tx.get(ref);
+      const cref = doc(db, 'config', 'catalogo'); const cs = c.aj ? await tx.get(cref) : null;
       const n = (s.exists() ? s.data().n : 0) + 1;
+      if (cs) tx.update(cref, {clientes:cs.data().clientes.map(x => { if (x.id !== c.id) return x; const y = {...x}; delete y.aj; return y; })});
       tx.set(ref, {n});
       tx.set(doc(db, 'albaranes', pad4(n)), {num:n, fecha:ahora.toISOString().slice(0, 10), fechaTxt:ahora.toLocaleDateString('es-ES'), cid:c.id, cn:c.n, cr:c.r || '', rama:c.rama, u:st.user.n, R, creado:serverTimestamp()});
       return n;
