@@ -50,6 +50,10 @@ input.kg{width:150px;text-align:right}
 .tk .r{display:flex;justify-content:space-between;gap:6px}
 .anul{text-decoration:line-through;opacity:.6}
 .btnlink{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;text-decoration:none;font-weight:600}
+.ikg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ik{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.ib{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:8px;white-space:nowrap;margin:2px 2px 0 0}.ib.up{background:var(--okb);color:var(--ok)}.ib.dn{background:var(--errb);color:var(--err)}.ib.na{color:var(--mut);background:var(--nav2)}
+.ibars{display:flex;align-items:flex-end;gap:4px;height:170px}.ibc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}.ibar{width:100%;max-width:26px;background:#C2CAD8;border-radius:4px 4px 0 0;min-height:2px}.ibar.on{background:var(--nav)}.ibl{font-size:11px;color:var(--mut);white-space:nowrap}.ibv{font-size:11px;font-weight:600;white-space:nowrap}
+.irow{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;background:var(--card);color:var(--ink);border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 4px;min-height:60px;font-weight:400}.irow.on{background:var(--nav2)}
 .rep{background:#fff;color:#000;padding:18px;font-size:13px}.rep table{width:100%;border-collapse:collapse}.rep th,.rep td{border-bottom:1px solid #ccc;padding:5px 4px;text-align:left;vertical-align:top}.rep .n{text-align:right;white-space:nowrap}.rep tr.tot td{border-top:2px solid #000;font-weight:700}
 @media print{body.a4 .rep{padding:0;font-size:11pt}body.a4 main{max-width:none}
 @page{size:80mm auto;margin:0}header,.noprint,#md{display:none!important}main{padding:0;max-width:none}.tk{box-shadow:none;width:72mm;margin:0 4mm}body{background:#fff}}
@@ -116,7 +120,7 @@ async function hashPin(pin) {
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 }
 
-let CAT = null, USERS = [], ALB = [];
+let CAT = null, USERS = [], ALB = [], HIST = null;
 let st = {v:'login', user:null, selU:null, pin:'', rama:'H', cli:null, conc:null, paq:[], cnt:{}, kgTxt:'', msg:'', ver:null, mes:new Date().toISOString().slice(0,7), busy:false};
 const byId = id => CAT.clientes.find(c => c.id === id);
 
@@ -128,12 +132,13 @@ async function arrancar() {
     const c = await getDoc(cRef), u = await getDoc(uRef);
     if (!c.exists() || !u.exists()) { fail('La app está conectada, pero todavía no tiene cargados los clientes y los usuarios. Avisa a Dirección.'); return; }
     CAT = c.data();
+    getDoc(doc(db, 'config', 'historico')).then(s => { if (s.exists()) { HIST = s.data(); if (st.v === 'ind') render(); } }).catch(x => console.error(x));
     USERS = u.data().lista;
     onSnapshot(uRef, s => { if (s.exists()) { USERS = s.data().lista; if (st.v === 'login' || st.v === 'usuarios') render(); } });
     onSnapshot(cRef, s => { if (s.exists()) { CAT = s.data(); if (st.v !== 'alb' && st.v !== 'repaso') render(); } });
     onSnapshot(query(collection(db, 'albaranes'), orderBy('num', 'desc'), limit(500)), s => {
       ALB = s.docs.map(d => d.data());
-      if (st.v === 'hist' || st.v === 'ticket') render();
+      if (st.v === 'hist' || st.v === 'ticket' || st.v === 'ind') render();
     }, err => console.error(err));
     render();
   } catch (x) { console.error(x); fail('No se puede conectar con la base de datos. Comprueba internet. (' + (x.code || x.message) + ')'); }
@@ -167,7 +172,7 @@ function resumen(x) {
 }
 function head() {
   if (!st.user) { hd.innerHTML = '<b>LAVAGGIO PROFESSIONAL</b>'; return; }
-  hd.innerHTML = '<b>LAVAGGIO PROFESSIONAL</b><span>' + e(st.user.n) + '</span><button data-a="clientes">Nuevo</button><button data-a="hist">Albaranes</button>' + (st.user.dir ? '<button data-a="precios">Precios</button><button data-a="usuarios">Usuarios</button>' : '') + '<button data-a="salir">Salir</button>';
+  hd.innerHTML = '<b>LAVAGGIO PROFESSIONAL</b><span>' + e(st.user.n) + '</span><button data-a="clientes">Nuevo</button><button data-a="hist">Albaranes</button>' + (st.user.dir ? '<button data-a="ind">Indicadores</button><button data-a="precios">Precios</button><button data-a="usuarios">Usuarios</button>' : '') + '<button data-a="salir">Salir</button>';
 }
 function modal(h) { md.innerHTML = h ? '<div class="modal" role="dialog" aria-modal="true"><div class="card">' + h + '</div></div>' : ''; }
 const lockSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
@@ -207,6 +212,45 @@ function render() {
     if (st.user.dir && Object.keys(porCli).length) h += '<div class="card"><h2>Resumen del mes por cliente</h2><p class="mut">Pulsa un cliente para ver e imprimir su resumen.</p><table><tr><th>Cliente</th><th class="n">Albaranes</th><th class="n">Kilos</th><th class="n">Piezas</th><th class="n">Total</th></tr>' + Object.entries(porCli).sort((a, b) => b[1].t - a[1].t).map(([k, v]) => '<tr><td><button class="sec" style="min-height:44px;text-align:left" data-rc="' + e(k) + '">' + e(v.cn) + '</button></td><td class="n">' + v.n + '</td><td class="n">' + (v.kg ? eur(v.kg) : '') + '</td><td class="n">' + (v.pz || '') + '</td><td class="n">' + eur(v.t) + ' €</td></tr>').join('') + '</table></div>';
     h += ls.length ? '<div class="card"><table><tr><th>N.º</th><th>Fecha</th><th>Cliente</th><th class="n">Total</th><th></th></tr>' + ls.map(a => '<tr class="' + (a.anul ? 'anul' : '') + '"><td>' + lbl(a) + '</td><td>' + e(a.fechaTxt) + '</td><td>' + e(a.cn) + '<br><small class="mut">' + e(a.u) + '</small>' + (a.anul ? '<br><small>Anulado: ' + e(a.anul) + '</small>' : '') + '</td><td class="n">' + eur(a.R.tot) + ' €</td><td class="n"><button class="sec" style="min-height:44px" data-ver="' + a.num + '">Ver</button>' + (st.user.dir && !a.anul ? ' <button class="sec" style="min-height:44px" data-anu="' + a.num + '">Anular</button>' : '') + '</td></tr>').join('') + '</table></div>' : '<p class="mut">No hay albaranes en este mes.</p>';
   }
+  if (st.v === 'ind' && st.user.dir) {
+    const H = (HIST && HIST.datos) || {}, hasta = (HIST && HIST.hasta) || '0000-00', D = {}, nm = {};
+    Object.entries(H).forEach(([id, ms]) => { D[id] = {}; Object.entries(ms).forEach(([m, v]) => { D[id][m] = [v[0], v[1], v[2]]; }); });
+    ALB.filter(a => !a.anul && a.fecha && mesDe(a.fecha) > hasta).forEach(a => { const m = mesDe(a.fecha); D[a.cid] = D[a.cid] || {}; const v = D[a.cid][m] = D[a.cid][m] || [0, 0, 0]; v[0] += a.R.kg || 0; v[1] += pzas(a); v[2] += a.R.tot; nm[a.cid] = a.cn; });
+    const nom = id => (byId(id) || {}).n || nm[id] || id;
+    const hoy = new Date().toISOString().slice(0, 7), MS = [];
+    for (let y = 2025, k = 1; ; ) { const x = y + '-' + String(k).padStart(2, '0'); if (x > hoy) break; MS.push(x); if (++k > 12) { k = 1; y++; } }
+    const prev = m => { let y = +m.slice(0, 4), k = +m.slice(5) - 1; if (!k) { y--; k = 12; } return y + '-' + String(k).padStart(2, '0'); };
+    const yago = m => (+m.slice(0, 4) - 1) + m.slice(4);
+    if (!st.im || !MS.includes(st.im)) st.im = MS.length > 1 ? MS[MS.length - 2] : MS[0];
+    const c = st.ic && D[st.ic] ? st.ic : '', m = st.im, p = prev(m), y = yago(m);
+    const soloPz = id => { const v = Object.values(D[id] || {}); return v.some(x => x[1] > 0) && !v.some(x => x[0] >= 1); };
+    const val = (mm, i) => c ? ((D[c] || {})[mm] || [0, 0, 0])[i] : Object.values(D).reduce((t, x) => t + (x[mm] || [0, 0, 0])[i], 0);
+    const pct = (a, b) => b > 0 ? Math.round((a - b) / b * 100) : null;
+    const bd = (q, l) => q === null ? '<span class="ib na">' + (l ? l + ': ' : '') + 'sin datos</span>' : '<span class="ib ' + (q >= 0 ? 'up' : 'dn') + '">' + (q >= 0 ? '+' : '') + q + ' %' + (l ? ' ' + l : '') + '</span>';
+    const e0 = v => Math.round(v).toLocaleString('es-ES') + ' €', n0 = v => Math.round(v).toLocaleString('es-ES');
+    const uP = c && soloPz(c), qi = uP ? 1 : 0, un = uP ? ' piezas' : ' kg';
+    const clis = Object.keys(D).filter(id => Object.keys(D[id]).length).sort((a, b) => nom(a).localeCompare(nom(b)));
+    h = '<h1>Indicadores</h1><p class="mut">Solo Dirección. Importes con IVA. Hasta noviembre de 2026, datos de Tinto (Coruña); desde diciembre, albaranes de la app.</p>'
+      + '<div class="card"><div class="row"><label for="icli" style="width:70px">Cliente</label><select id="icli" class="kg" style="flex:1"><option value="">Todos los clientes</option>' + clis.map(id => '<option value="' + e(id) + '"' + (id === c ? ' selected' : '') + '>' + e(nom(id)) + '</option>').join('') + '</select></div>'
+      + '<div class="row"><label for="imes" style="width:70px">Mes</label><select id="imes" class="kg" style="flex:1">' + MS.slice().reverse().map(x => '<option value="' + x + '"' + (x === m ? ' selected' : '') + '>' + e(mesTxt(x)) + (x === hoy ? ' (en curso)' : '') + '</option>').join('') + '</select></div>'
+      + (m === hoy ? '<div class="lock">Mes en curso: las comparaciones salen a medias.</div>' : '') + (HIST ? '' : '<div class="lock">Cargando el historial…</div>') + '</div>'
+      + '<div class="ikg"><div class="ik"><div class="mut">Facturado</div><div class="big">' + e0(val(m, 2)) + '</div><div>' + bd(pct(val(m, 2), val(p, 2)), 'mes ant.') + bd(pct(val(m, 2), val(y, 2)), 'año ant.') + '</div></div>'
+      + '<div class="ik"><div class="mut">' + (uP ? 'Piezas' : 'Kilos') + '</div><div class="big">' + n0(val(m, qi)) + un + '</div><div>' + bd(pct(val(m, qi), val(p, qi)), 'mes ant.') + bd(pct(val(m, qi), val(y, qi)), 'año ant.') + '</div></div></div>';
+    const i = MS.indexOf(m), lab = MS.slice(Math.max(0, i - 12), i + 1), mx = Math.max(1, ...lab.map(x => val(x, 2)));
+    h += '<div class="card"><h2>Facturado por mes' + (c ? ' · ' + e(nom(c)) : '') + '</h2><div class="ibars">' + lab.map(x => '<div class="ibc" title="' + e(mesTxt(x)) + ': ' + e0(val(x, 2)) + '">' + (x === m ? '<div class="ibv">' + n0(val(x, 2)) + ' €</div>' : '') + '<div class="ibar' + (x === m ? ' on' : '') + '" style="height:' + Math.round(val(x, 2) / mx * 100) + '%"></div><div class="ibl">' + MESES[+x.slice(5) - 1].slice(0, 3) + ' ' + x.slice(2, 4) + '</div></div>').join('') + '</div></div>';
+    const fila = (attr, on, t1, t2, tot, q1, q2) => '<button class="irow' + (on ? ' on' : '') + '" ' + attr + '><span><b>' + t1 + '</b><br><span class="mut">' + t2 + '</span></span><span style="text-align:right"><b>' + tot + '</b><br>' + bd(q1, '') + bd(q2, '') + '</span></button>';
+    if (c) {
+      h += '<div class="card" style="gap:0"><div class="row mut" style="justify-content:space-between;font-size:13px;padding-bottom:6px"><span>Mes · ' + (uP ? 'piezas' : 'kilos') + '</span><span>Total · vs mes ant. · vs año ant.</span></div>'
+        + lab.slice().reverse().map(x => { const v = D[c][x], vp = D[c][prev(x)], vy = D[c][yago(x)];
+          return fila('data-im="' + x + '"', x === m, e(mesTxt(x)), v ? n0(v[qi]) + un : 'sin albaranes', v ? e0(v[2]) : '0 €', v && vp ? pct(v[2], vp[2]) : null, v && vy ? pct(v[2], vy[2]) : null); }).join('')
+        + '</div><button class="sec" data-ic="">← Todos los clientes</button>';
+    } else {
+      const rows = clis.filter(id => D[id][m]).sort((a, b) => D[b][m][2] - D[a][m][2]);
+      h += '<div class="card" style="gap:0"><div class="row mut" style="justify-content:space-between;font-size:13px;padding-bottom:6px"><span>Cliente · kilos o piezas</span><span>Total · vs mes ant. · vs año ant.</span></div>'
+        + (rows.length ? rows.map(id => { const v = D[id][m], vp = D[id][p], vy = D[id][y];
+          return fila('data-ic="' + e(id) + '"', false, e(nom(id)) + ' ›', soloPz(id) ? n0(v[1]) + ' piezas' : n0(v[0]) + ' kg', e0(v[2]), vp ? pct(v[2], vp[2]) : null, vy ? pct(v[2], vy[2]) : null); }).join('') : '<p class="mut">Sin albaranes este mes.</p>') + '</div>';
+    }
+  }
   if (st.v === 'resumen') {
     const cids = [...new Set(ALB.filter(a => mesDe(a.fecha) === st.mes && !a.anul).map(a => a.cid))];
     const nm = id => { const a = ALB.find(x => x.cid === id); return a ? a.cn : id; };
@@ -223,6 +267,8 @@ function render() {
   app.innerHTML = h;
   const k = document.getElementById('kg'); if (k) { k.oninput = () => { st.kgTxt = k.value; }; k.onkeydown = ev => { if (ev.key === 'Enter') addP(); }; }
   const ms = document.getElementById('mes'); if (ms) ms.onchange = () => { st.mes = ms.value; render(); };
+  const ic = document.getElementById('icli'); if (ic) ic.onchange = () => { st.ic = ic.value; render(); };
+  const im = document.getElementById('imes'); if (im) im.onchange = () => { st.im = im.value; render(); };
   const rs = document.getElementById('rcsel'); if (rs) rs.onchange = () => { st.rc = rs.value; render(); };
 }
 function lineas(R) { return '<div class="card"><table><tr><th>Concepto</th><th class="n">Cant.</th><th class="n">Precio</th><th class="n">Importe</th></tr>' + R.L.map(l => '<tr><td>' + e(l.t) + (l.e ? '<br><small class="mut">' + e(l.e) + '</small>' : '') + '</td><td class="n">' + e(l.q) + '</td><td class="n">' + eur(l.p) + '</td><td class="n">' + eur(l.i) + ' €</td></tr>').join('') + '</table></div>'; }
@@ -279,6 +325,8 @@ document.addEventListener('click', async ev => {
   if (d.m) { st.cnt[d.m] = Math.max(0, (st.cnt[d.m] || 0) - 1); return render(); }
   if (d.ver) { st.ver = +d.ver; st.v = 'ticket'; return render(); }
   if (d.rc) { st.rc = d.rc; st.v = 'resumen'; return render(); }
+  if (d.ic != null) { st.ic = d.ic; return render(); }
+  if (d.im) { st.im = d.im; return render(); }
   if (d.anu) {
     const n = +d.anu;
     modal('<h2>Anular albarán ' + (n < 0 ? 'T-' + (-n) : pad4(n)) + '</h2><label for="mot">Motivo</label><input id="mot" class="kg" style="width:100%;text-align:left" autocomplete="off"><div class="row"><button class="sec" data-a="nomod" style="flex:1">No anular</button><button class="pri" id="okan" style="flex:1">Anular</button></div>');
@@ -295,7 +343,7 @@ document.addEventListener('click', async ev => {
   const a = d.a; if (!a) return;
   if (a === 'nomod') return modal('');
   if (a === 'salir') { st = {...st, v:'login', user:null, selU:null, pin:'', cli:null, paq:[], cnt:{}, msg:''}; return render(); }
-  if (['clientes', 'hist', 'precios', 'usuarios'].includes(a)) return salirConfirm(() => { st.v = a; });
+  if (['clientes', 'hist', 'precios', 'usuarios', 'ind'].includes(a)) return salirConfirm(() => { st.v = a; });
   if (a === 'cancel') { st.paq = []; st.cnt = {}; st.cli = null; st.v = 'clientes'; return render(); }
   if (a === 'addp') return addP();
   if (a === 'repaso') { st.msg = ''; st.v = 'repaso'; return render(); }
