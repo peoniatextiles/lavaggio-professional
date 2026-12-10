@@ -3,7 +3,7 @@
   "short_name": "Lavaggio Pro",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#F4F6FA",
-  "theme_color": "#1F3864",
+  "background_color": "#F2EADB",
+  "theme_color": "#F2EADB",
   "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
 }
