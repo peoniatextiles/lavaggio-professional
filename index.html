@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F2EADB">
-<meta name="build" content="20261210121409">
+<meta name="build" content="20261210123915">
 <title>Lavaggio Professional</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -30,7 +30,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .cli{text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:14px 16px;min-height:80px;display:flex;flex-direction:column;justify-content:center;gap:4px}
 .cli.sel{border:3px solid var(--nav)}body[data-rama] .cli{border-left:5px solid var(--ac)}body[data-rama] .cli small{color:var(--acd)}
-.rtag{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:var(--act);color:var(--acd);font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;border-radius:20px}.rtag i{width:8px;height:8px;border-radius:50%;background:var(--ac)}body[data-rama] main>.card:first-child{border-top:6px solid var(--ac)}.tabs button[data-r].pri{border:0}.tabs button[data-r=H].pri{background:#D9A441;color:#1F2A29}.tabs button[data-r=S].pri{background:#00AEA5;color:#fff}.tabs button[data-r].sec{background:var(--nav2);border:0;color:var(--mut)}
+.habbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}.habbar button.hb{min-height:44px;padding:0 14px;font-size:15px;border-radius:10px}.habbar input.kg{width:120px;min-height:44px;font-size:17px;text-align:left}.habon{background:var(--act);color:var(--acd);border-radius:10px;padding:8px 12px;font-size:15px}.rtag{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:var(--act);color:var(--acd);font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;border-radius:20px}.rtag i{width:8px;height:8px;border-radius:50%;background:var(--ac)}body[data-rama] main>.card:first-child{border-top:6px solid var(--ac)}.tabs button[data-r].pri{border:0}.tabs button[data-r=H].pri{background:#D9A441;color:#1F2A29}.tabs button[data-r=S].pri{background:#00AEA5;color:#fff}.tabs button[data-r].sec{background:var(--nav2);border:0;color:var(--mut)}
 .cli small{color:var(--mut);font-weight:500;font-size:14px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -61,7 +61,7 @@ input.kg{width:150px;text-align:right}
 .rep{background:#fff;color:#000;padding:18px;font-size:13px}.rep table{width:100%;border-collapse:collapse}.rep th,.rep td{border-bottom:1px solid #ccc;padding:5px 4px;text-align:left;vertical-align:top}.rep .n{text-align:right;white-space:nowrap}.rep tr.tot td{border-top:2px solid #000;font-weight:700}
 @media print{body.a4 .rep{padding:0;font-size:11pt}body.a4 main{max-width:none}
 @page{size:80mm auto;margin:0}header,.noprint,#md{display:none!important}main{padding:0;max-width:none}.tk{box-shadow:none;width:72mm;margin:0 4mm}body{background:#fff}}
-.pgrid{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,1.9fr);gap:24px;align-items:start}@media(max-width:760px){.pgrid{grid-template-columns:1fr}}.pcol h3{margin:2px 0 10px;color:var(--acd);font-size:19px;border-bottom:3px solid var(--ac);padding-bottom:4px}.plist{display:flex;flex-direction:column;gap:8px}.ancha .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.pbox{border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:#F7F8FB}.pbox.on{border-color:var(--nav);background:#EAF0FA}.pbox .nm{font-weight:700;font-size:16px}.pbox small{color:#5A6475;font-size:13px}.pl{display:flex;align-items:center;gap:6px;margin-top:4px}.pl .t{flex:1;font-size:14px;color:#4A5568}button.mini{min-height:36px;height:36px;width:36px;padding:0;font-size:20px;border-radius:9px;border-width:1.5px}.pl .qty{width:30px;font-size:18px}</style>
+.pgrid{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,1.9fr);gap:24px;align-items:start}@media(max-width:760px){.pgrid{grid-template-columns:1fr}}.pcol h3{margin:2px 0 10px;color:var(--acd);font-size:19px;border-bottom:3px solid var(--ac);padding-bottom:4px}.plist{display:flex;flex-direction:column;gap:8px}.ancha .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.pbox{border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--card)}.pbox.on{border-color:var(--ac);background:var(--act)}.pbox .nm{font-weight:700;font-size:16px}.pbox small{color:var(--mut);font-size:13px}.pl{display:flex;align-items:center;gap:6px;margin-top:4px}.pl .t{flex:1;font-size:14px;color:#4A5568}button.mini{min-height:36px;height:36px;width:36px;padding:0;font-size:20px;border-radius:9px;border-width:1.5px}.pl .qty{width:30px;font-size:18px}</style>
 </head>
 <body>
 <header id="hd" class="noprint"></header>
@@ -99,7 +99,7 @@ const mesTxt = m => MESES[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4);
 const pzas = a => a.R.L.reduce((t, l) => { const m = /^(\d+)\s*ud/.exec(l.q || ''); return t + (m ? +m[1] : 0); }, 0);
 function detalle(a) {
   const g = {}, o = [];
-  a.R.L.forEach(l => { const q = l.q || ''; const t = l.t.replace(/^Paq\. \d+ · /, '').replace(/ \(kg\)$/, '');
+  a.R.L.forEach(l => { const q = l.q || ''; const t = l.t.replace(/^Paq\. \d+ · /, '').replace(/ \(kg\)$/, '').replace(/^Hab\. .+? · /, 'Huésped · ');
     if (/kg$/.test(q)) { g[t] = g[t] || {kg:0, n:0}; g[t].kg += parseFloat(q.replace(',', '.')); g[t].n++; }
     else if (/ud/.test(q)) o.push(t + ' ' + parseInt(q));
     else o.push(t + ' ' + eur(l.i) + ' €'); });
@@ -125,7 +125,7 @@ async function hashPin(pin) {
 }
 
 let CAT = null, USERS = [], ALB = [], HIST = null;
-let st = {v:'login', user:null, selU:null, pin:'', rama:'H', cli:null, conc:null, paq:[], cnt:{}, kgTxt:'', msg:'', ver:null, mes:new Date().toISOString().slice(0,7), busy:false};
+let st = {hab:'', v:'login', user:null, selU:null, pin:'', rama:'H', cli:null, conc:null, paq:[], cnt:{}, kgTxt:'', msg:'', ver:null, mes:new Date().toISOString().slice(0,7), busy:false};
 const byId = id => CAT.clientes.find(c => c.id === id);
 
 function fail(msg) { app.innerHTML = '<div class="err">' + e(msg) + '</div><button class="pri" onclick="location.reload()">Reintentar</button>'; }
@@ -155,8 +155,11 @@ function calc(c, paq, cnt) {
   const L = []; let kg = 0;
   paq.forEach((p, i) => { kg += p.kg; L.push({t:'Paq. ' + (i + 1) + ' · ' + p.c, q:eur(p.kg) + ' kg', p:p.p, i:r2(p.kg * p.p)}); });
   const grp = {};
-  Object.keys(cnt).forEach(k => { const v = c.pr[k]; if (typeof v === 'string') grp[v] = (grp[v] || 0) + cnt[k]; });
-  Object.keys(cnt).forEach(k => { const n = cnt[k]; if (!n) return; const v = c.pr[k]; const p = typeof v === 'string' ? esc(v, grp[v]) : v; L.push({t:k, q:n + ' ud.', p, i:r2(n * p), e:typeof v === 'string' ? CAT.escalas[v].t : ''}); });
+  const bk = k => k.split('|')[0], HB = [];
+  Object.keys(cnt).forEach(k => { const v = c.pr[bk(k)]; if (typeof v === 'string') grp[v] = (grp[v] || 0) + cnt[k]; });
+  Object.keys(cnt).forEach(k => { const n = cnt[k]; if (!n) return; const b = bk(k), hb = k.includes('|') ? k.split('|')[1] : '', v = c.pr[b]; const p = typeof v === 'string' ? esc(v, grp[v]) : v; const l = {t:hb ? 'Hab. ' + hb + ' · ' + b.replace(/^Huésped · /, '') : k, q:n + ' ud.', p, i:r2(n * p), e:typeof v === 'string' ? CAT.escalas[v].t : ''}; if (hb) { l.h = hb; HB.push(l); } else L.push(l); });
+  HB.sort((a, b) => a.h.localeCompare(b.h, 'es', {numeric:true})); L.push(...HB);
+  const hab = []; HB.forEach(l => { let x = hab.find(y => y.h === l.h); if (!x) hab.push(x = {h:l.h, i:0}); x.i = r2(x.i + l.i); });
   if (c.aj && c.aj.i) L.push({t:c.aj.t, q:'', p:c.aj.i, i:r2(c.aj.i)});
   if (c.min && kg > 0 && kg < c.min) { const p = paq[0].p; L.push({t:'Ajuste a mínimo ' + c.min + ' kg', q:eur(c.min - kg) + ' kg', p, i:r2((c.min - kg) * p)}); }
   const sub = r2(L.reduce((a, l) => a + l.i, 0)); let rep = 0, av = '';
@@ -166,7 +169,7 @@ function calc(c, paq, cnt) {
   else if (sub >= CAT.min35) av = 'Supera ' + CAT.min35 + ' €: sin cargo de reparto.';
   if (rep) L.push({t:'Cargo de reparto', q:'', p:rep, i:rep});
   const tot = r2(sub + rep), base = r2(tot / 1.21);
-  return {L, kg:r2(kg), np:paq.length, tot, base, iva:r2(tot - base), av:c.plana ? 'Tarifa plana: este albarán no lleva importe.' : av, rep, plana:!!c.plana};
+  return {L, kg:r2(kg), np:paq.length, tot, base, iva:r2(tot - base), av:c.plana ? 'Tarifa plana: este albarán no lleva importe.' : av, rep, plana:!!c.plana, hab};
 }
 function resumen(x) {
   if (x.plana) return 'Tarifa plana · sin precios';
@@ -205,11 +208,14 @@ function render() {
       const grupos = []; pc.filter(k => !(k.endsWith(SP) && c.pr[k.slice(0, -SP.length)] != null)).forEach(k => { const g = k.includes(' · ') ? k.split(' · ')[0] : ''; let G = grupos.find(x => x.g === g); if (!G) grupos.push(G = {g, ks:[]}); G.ks.push(k); });
       if (grupos.length > 1) { const mx = Math.max(...grupos.map(G => G.ks.length));
         const ctr = k => '<button class="sec mini" data-m="' + e(k) + '" aria-label="Quitar una ' + e(k) + '">−</button><span class="qty">' + (st.cnt[k] || 0) + '</span><button class="sec mini" data-p="' + e(k) + '" aria-label="Añadir una ' + e(k) + '">+</button>';
-        const box = k => { const v = c.pr[k], dual = c.pr[k + SP] != null && typeof v !== 'string', on = (st.cnt[k] || 0) + (dual ? st.cnt[k + SP] || 0 : 0) > 0;
-          if (dual) return '<div class="pbox' + (on ? ' on' : '') + '"><div class="nm">' + nom(k) + '</div><small>' + eur(v) + ' € · solo planchar ' + eur(c.pr[k + SP]) + ' €</small><div class="pl"><span class="t">Lavar y planchar</span>' + ctr(k) + '</div><div class="pl"><span class="t">Solo planchar</span>' + ctr(k + SP) + '</div></div>';
-          return '<div class="pbox' + (on ? ' on' : '') + '"><div class="pl" style="margin:0"><span class="t"><span class="nm" style="color:var(--ink)">' + nom(k) + '</span><br><small>' + (c.plana ? 'se cuentan' : typeof v === 'string' ? 'escala' : eur(v) + ' €') + '</small></span>' + ctr(k) + '</div></div>'; };
+        const box = (k, sf = '') => { const v = c.pr[k], dual = c.pr[k + SP] != null && typeof v !== 'string', on = (st.cnt[k + sf] || 0) + (dual ? st.cnt[k + SP + sf] || 0 : 0) > 0;
+          if (dual) return '<div class="pbox' + (on ? ' on' : '') + '"><div class="nm">' + nom(k) + '</div><small>' + eur(v) + ' € · solo planchar ' + eur(c.pr[k + SP]) + ' €</small><div class="pl"><span class="t">Lavar y planchar</span>' + ctr(k + sf) + '</div><div class="pl"><span class="t">Solo planchar</span>' + ctr(k + SP + sf) + '</div></div>';
+          return '<div class="pbox' + (on ? ' on' : '') + '"><div class="pl" style="margin:0"><span class="t"><span class="nm" style="color:var(--ink)">' + nom(k) + '</span><br><small>' + (c.plana ? 'se cuentan' : typeof v === 'string' ? 'escala' : eur(v) + ' €') + '</small></span>' + ctr(k + sf) + '</div></div>'; };
+        const habs = [...new Set(Object.keys(st.cnt).filter(k => k.includes('|') && st.cnt[k]).map(k => k.split('|')[1]).concat(st.hab ? [st.hab] : []))].sort((a, b) => a.localeCompare(b, 'es', {numeric:true}));
+        const habBar = '<div class="habbar">' + habs.map(r => '<button class="' + (r === st.hab ? 'pri' : 'sec') + ' hb" data-hab="' + e(r) + '">Hab. ' + e(r) + '</button>').join('') + '<input id="habin" class="kg" inputmode="numeric" autocomplete="off" placeholder="N.º hab." aria-label="Número de habitación"><button class="sec hb" data-a="habadd">+ Habitación</button></div>';
+        const lista = G => G.g !== 'Huésped' ? G.ks.map(k => box(k)).join('') : habBar + (st.hab ? '<div class="habon">Prendas de la habitación <b>' + e(st.hab) + '</b></div>' + G.ks.map(k => box(k, '|' + st.hab)).join('') : '<p class="mut">Escribe el número de habitación y pulsa «+ Habitación» para añadir sus prendas.</p>');
         grupos.sort((a, b) => a.ks.length - b.ks.length);
-        h += '<div class="card"><h2>Prendas por unidades</h2><div class="pgrid">' + grupos.map(G => '<div class="pcol' + (G.ks.length === mx ? ' ancha' : '') + '"><h3>' + e(G.g === 'Huésped' ? 'Huéspedes' : G.g === 'Uniforme' ? 'Uniformes' : G.g) + '</h3><div class="plist">' + G.ks.map(box).join('') + '</div></div>').join('') + '</div></div>'; }
+        h += '<div class="card"><h2>Prendas por unidades</h2><div class="pgrid">' + grupos.map(G => '<div class="pcol' + (G.ks.length === mx ? ' ancha' : '') + '"><h3>' + e(G.g === 'Huésped' ? 'Huéspedes' : G.g === 'Uniforme' ? 'Uniformes' : G.g) + '</h3><div class="plist">' + lista(G) + '</div></div>').join('') + '</div></div>'; }
       else h += '<div class="card"><h2>Prendas por unidades</h2>' + (grupos.length > 1 ? '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px">' + grupos.map(G => '<div><h3 style="margin:4px 0 8px;color:var(--nav)">' + e(G.g === 'Huésped' ? 'Huéspedes' : G.g === 'Uniforme' ? 'Uniformes' : G.g) + '</h3>' + G.ks.map(fila).join('') + '</div>').join('') + '</div>' : grupos[0] ? grupos[0].ks.map(fila).join('') : '') + '</div>'; }
     h += totales(R) + '<button class="pri" data-a="repaso" ' + (R.L.length ? '' : 'disabled') + '>Repasar y guardar</button>';
   }
@@ -282,18 +288,19 @@ function render() {
     h = '<h1>Usuarios</h1><p class="mut">Cambia el PIN de cada persona o desactiva a quien ya no trabaje (por ejemplo, "Auxiliar" fuera de temporada).</p><div class="card"><table><tr><th>Persona</th><th>Nivel</th><th></th></tr>' + USERS.map((u, i) => '<tr><td>' + e(u.n) + (u.activo ? '' : ' <small class="mut">(desactivado)</small>') + '</td><td>' + (u.dir ? 'Dirección' : 'Equipo') + '</td><td class="n"><button class="sec" style="min-height:44px" data-pin="' + i + '">Cambiar PIN</button> ' + (u.dir ? '' : '<button class="sec" style="min-height:44px" data-act="' + i + '">' + (u.activo ? 'Desactivar' : 'Activar') + '</button>') + '</td></tr>').join('') + '</table></div>';
   }
   app.innerHTML = h;
+  const hi = document.getElementById('habin'); if (hi) hi.onkeydown = ev => { if (ev.key === 'Enter') { const b = document.querySelector('[data-a=habadd]'); if (b) b.click(); } };
   const k = document.getElementById('kg'); if (k) { k.oninput = () => { st.kgTxt = k.value; }; k.onkeydown = ev => { if (ev.key === 'Enter') addP(); }; }
   const ms = document.getElementById('mes'); if (ms) ms.onchange = () => { st.mes = ms.value; render(); };
   const ic = document.getElementById('icli'); if (ic) ic.onchange = () => { st.ic = ic.value; render(); };
   const im = document.getElementById('imes'); if (im) im.onchange = () => { st.im = im.value; render(); };
   const rs = document.getElementById('rcsel'); if (rs) rs.onchange = () => { st.rc = rs.value; render(); };
 }
-function lineas(R) { if (R.plana) return '<div class="card"><table><tr><th>Concepto</th><th class="n">Cant.</th></tr>' + R.L.map(l => '<tr><td>' + e(l.t) + '</td><td class="n">' + e(l.q) + '</td></tr>').join('') + '</table></div>'; return '<div class="card"><table><tr><th>Concepto</th><th class="n">Cant.</th><th class="n">Precio</th><th class="n">Importe</th></tr>' + R.L.map(l => '<tr><td>' + e(l.t) + (l.e ? '<br><small class="mut">' + e(l.e) + '</small>' : '') + '</td><td class="n">' + e(l.q) + '</td><td class="n">' + eur(l.p) + '</td><td class="n">' + eur(l.i) + ' €</td></tr>').join('') + '</table></div>'; }
+function lineas(R) { if (R.plana) return '<div class="card"><table><tr><th>Concepto</th><th class="n">Cant.</th></tr>' + R.L.map(l => '<tr><td>' + e(l.t) + '</td><td class="n">' + e(l.q) + '</td></tr>').join('') + '</table></div>'; return '<div class="card"><table><tr><th>Concepto</th><th class="n">Cant.</th><th class="n">Precio</th><th class="n">Importe</th></tr>' + R.L.map(l => '<tr><td>' + e(l.t) + (l.e ? '<br><small class="mut">' + e(l.e) + '</small>' : '') + '</td><td class="n">' + e(l.q) + '</td><td class="n">' + eur(l.p) + '</td><td class="n">' + eur(l.i) + ' €</td></tr>').join('') + '</table>' + (R.hab && R.hab.length ? '<div class="lock" style="flex-wrap:wrap"><b>Por habitación:</b> ' + R.hab.map(x => 'Hab. ' + e(x.h) + ' · ' + eur(x.i) + ' €').join(' &nbsp;|&nbsp; ') + '</div>' : '') + '</div>'; }
 function totales(R) { if (R.plana) return '<div class="card" style="border:2px solid var(--nav)">' + (R.np ? '<div class="tot big"><span>' + R.np + ' paquete' + (R.np > 1 ? 's' : '') + '</span><span>' + eur(R.kg) + ' kg</span></div>' : '') + '<div class="ok">Tarifa plana: este albarán no lleva importe. Se factura con su cuota mensual.</div></div>'; return '<div class="card" style="border:2px solid var(--nav)">' + (R.np ? '<div class="tot"><span>' + R.np + ' paquete' + (R.np > 1 ? 's' : '') + ' · ' + eur(R.kg) + ' kg</span></div>' : '') + '<div class="tot mut"><span>Base</span><span>' + eur(R.base) + ' €</span></div><div class="tot mut"><span>IVA 21 %</span><span>' + eur(R.iva) + ' €</span></div><div class="tot big"><span>TOTAL</span><span>' + eur(R.tot) + ' €</span></div>' + (R.av && R.L.length ? '<div class="' + (R.rep ? 'err' : 'ok') + '">' + e(R.av) + '</div>' : '') + '</div>'; }
 function qrTxt(a) { const c = byId(a.cid) || {}; if (!c.cod || !c.tienda) return null; return ['LVG1', a.tinto ? String(a.tinto) : pad4(a.num), String(c.cod), a.fecha, String(Number((a.R.kg || 0).toFixed(2))), String(Math.max(1, a.R.np || 0)), c.tienda].join('|'); }
 function qrSvg(t) { if (!window.qrcode) return ''; const q = qrcode(0, 'M'); q.addData(t); q.make(); return q.createSvgTag({cellSize:4, margin:4, scalable:true}); }
 function qrBlk(a) { if ((byId(a.cid) || {}).recoge) return ''; const t = qrTxt(a); if (!t) return '<div class="s noprint" style="text-align:center;font-size:12px;color:#B3261E">Este cliente no tiene código: el albarán sale sin QR. Avisa a Dirección.</div>'; return '<div class="s" style="text-align:center"><div style="width:34mm;height:34mm;margin:0 auto">' + qrSvg(t) + '</div><div style="font-size:12px">Albarán ' + e(lbl(a)) + ' · ' + e(a.cn) + '</div></div>'; }
-function ticket(a) { const R = a.R; return '<div class="tk"><div style="text-align:center"><div style="font-size:17px;font-weight:700">LAVAGGIO PROFESSIONAL</div><div>Peonia Textiles SL</div></div><div class="s"><b style="font-size:16px">' + (a.tinto ? 'ALBARÁN TINTO N.º ' + a.tinto : 'ALBARÁN N.º ' + pad4(a.num)) + '</b>' + (a.anul ? ' <b>· ANULADO</b>' : '') + '<br>Fecha: ' + e(a.fechaTxt) + '</div><div class="s"><b>' + e(a.cn) + '</b>' + (a.cr ? '<br>' + e(a.cr) : '') + '</div><div class="s">' + R.L.map(l => R.plana ? '<div class="r"><span>' + e(l.t) + '</span><span>' + e(l.q) + '</span></div>' : '<div class="r"><span>' + e(l.t) + '<br><small>' + e(l.q) + (l.q ? ' × ' : '') + eur(l.p) + '</small></span><span>' + eur(l.i) + '</span></div>').join('') + (R.np ? '<b>' + R.np + ' paquete' + (R.np > 1 ? 's' : '') + ' · ' + eur(R.kg) + ' kg</b>' : '') + '</div>' + (R.plana ? '<div class="s"><b>Tarifa plana mensual</b><br>Este albarán no lleva importe.</div>' : '<div class="s"><div class="r"><span>Base</span><span>' + eur(R.base) + ' €</span></div><div class="r"><span>IVA 21 %</span><span>' + eur(R.iva) + ' €</span></div><div class="r" style="font-size:19px;font-weight:700"><span>TOTAL</span><span>' + eur(R.tot) + ' €</span></div></div>') + qrBlk(a) + '<div class="s">Recibido por:<br><br>______________________</div><div style="text-align:center;font-size:11px">Albarán · no es factura · Hecho por ' + e(a.u) + '</div></div>'; }
+function ticket(a) { const R = a.R; return '<div class="tk"><div style="text-align:center"><div style="font-size:17px;font-weight:700">LAVAGGIO PROFESSIONAL</div><div>Peonia Textiles SL</div></div><div class="s"><b style="font-size:16px">' + (a.tinto ? 'ALBARÁN TINTO N.º ' + a.tinto : 'ALBARÁN N.º ' + pad4(a.num)) + '</b>' + (a.anul ? ' <b>· ANULADO</b>' : '') + '<br>Fecha: ' + e(a.fechaTxt) + '</div><div class="s"><b>' + e(a.cn) + '</b>' + (a.cr ? '<br>' + e(a.cr) : '') + '</div><div class="s">' + R.L.map(l => R.plana ? '<div class="r"><span>' + e(l.t) + '</span><span>' + e(l.q) + '</span></div>' : '<div class="r"><span>' + e(l.t) + '<br><small>' + e(l.q) + (l.q ? ' × ' : '') + eur(l.p) + '</small></span><span>' + eur(l.i) + '</span></div>').join('') + (R.np ? '<b>' + R.np + ' paquete' + (R.np > 1 ? 's' : '') + ' · ' + eur(R.kg) + ' kg</b>' : '') + '</div>' + (!R.plana && R.hab && R.hab.length ? '<div class="s"><b>Por habitación</b>' + R.hab.map(x => '<div class="r"><span>Hab. ' + e(x.h) + '</span><span>' + eur(x.i) + ' €</span></div>').join('') + '</div>' : '') + (R.plana ? '<div class="s"><b>Tarifa plana mensual</b><br>Este albarán no lleva importe.</div>' : '<div class="s"><div class="r"><span>Base</span><span>' + eur(R.base) + ' €</span></div><div class="r"><span>IVA 21 %</span><span>' + eur(R.iva) + ' €</span></div><div class="r" style="font-size:19px;font-weight:700"><span>TOTAL</span><span>' + eur(R.tot) + ' €</span></div></div>') + qrBlk(a) + '<div class="s">Recibido por:<br><br>______________________</div><div style="text-align:center;font-size:11px">Albarán · no es factura · Hecho por ' + e(a.u) + '</div></div>'; }
 function wa(a) { const t = 'Lavaggio Professional · Albarán ' + lbl(a) + ' · ' + a.fechaTxt + '\n' + a.cn + '\n' + (a.R.plana ? a.R.L.map(l => l.t + ': ' + l.q).join('\n') + '\nTarifa plana mensual: sin importe en el albarán.' : a.R.L.map(l => l.t + ': ' + eur(l.i) + ' €').join('\n') + '\nTOTAL: ' + eur(a.R.tot) + ' € (IVA incl.)'); return 'https://wa.me/?text=' + encodeURIComponent(t); }
 
 function addP() {
@@ -338,9 +345,10 @@ document.addEventListener('click', async ev => {
     return render();
   }
   if (d.r) { st.rama = d.r; return render(); }
-  if (d.c) { const c = byId(d.c); st.cli = d.c; st.paq = []; st.cnt = {}; st.kgTxt = ''; st.msg = ''; st.conc = Object.keys(c.kg || {})[0] || null; st.v = 'alb'; return render(); }
+  if (d.c) { const c = byId(d.c); st.cli = d.c; st.paq = []; st.cnt = {}; st.hab = ''; st.kgTxt = ''; st.msg = ''; st.conc = Object.keys(c.kg || {})[0] || null; st.v = 'alb'; return render(); }
   if (d.conc) { st.conc = d.conc; return render(); }
   if (d.del != null) { st.paq.splice(+d.del, 1); return render(); }
+  if (d.hab) { st.hab = d.hab; return render(); }
   if (d.p) { st.cnt[d.p] = (st.cnt[d.p] || 0) + 1; return render(); }
   if (d.m) { st.cnt[d.m] = Math.max(0, (st.cnt[d.m] || 0) - 1); return render(); }
   if (d.ver) { st.ver = +d.ver; st.v = 'ticket'; return render(); }
@@ -364,6 +372,7 @@ document.addEventListener('click', async ev => {
   if (a === 'nomod') return modal('');
   if (a === 'salir') { st = {...st, v:'login', user:null, selU:null, pin:'', cli:null, paq:[], cnt:{}, msg:''}; return render(); }
   if (['clientes', 'hist', 'precios', 'usuarios', 'ind'].includes(a)) return salirConfirm(() => { st.v = a; });
+  if (a === 'habadd') { const i = document.getElementById('habin'), v = i ? i.value.trim().replace(/[|]/g, '') : ''; if (!v) { if (i) i.focus(); return; } st.hab = v; return render(); }
   if (a === 'cancel') { st.paq = []; st.cnt = {}; st.cli = null; st.v = 'clientes'; return render(); }
   if (a === 'addp') return addP();
   if (a === 'repaso') { st.msg = ''; st.v = 'repaso'; return render(); }
