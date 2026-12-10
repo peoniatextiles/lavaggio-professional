@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1F3864">
+<meta name="build" content="20261210103810">
 <title>Lavaggio Professional</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -373,6 +374,31 @@ document.addEventListener('click', async ev => {
   }
 });
 function alertBox(m) { modal('<div class="err">' + e(m) + '</div><button class="pri" data-a="nomod">Cerrar</button>'); }
+
+// Aviso de versión nueva
+(function () {
+  const mio = (document.querySelector('meta[name="build"]') || {}).content || '0';
+  let avisado = false;
+  async function mirar() {
+    if (avisado) return;
+    try {
+      const t = await fetch(location.pathname + '?nc=' + Date.now(), {cache:'no-store'}).then(r => r.text());
+      const m = t.match(/<meta name="build" content="(\d+)">/);
+      if (m && m[1] !== mio && m[1] > mio) {
+        avisado = true;
+        const b = document.createElement('button');
+        b.className = 'noprint';
+        b.textContent = 'Hay una versión nueva de la app · Toca aquí para actualizar';
+        b.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;background:#D9692F;color:#fff;border:0;border-radius:14px;padding:14px 22px;font-size:18px;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:92vw';
+        b.onclick = () => location.replace(location.pathname + '?v=' + m[1]);
+        document.body.appendChild(b);
+      }
+    } catch (e) {}
+  }
+  setTimeout(mirar, 5000);
+  setInterval(mirar, 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) mirar(); });
+})();
 </script>
 </body>
 </html>
