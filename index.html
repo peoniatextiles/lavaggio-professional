@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F2EADB">
-<meta name="build" content="20261214113005">
+<meta name="build" content="20261214113207">
 <title>Lavaggio Professional</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -294,14 +294,13 @@ function render() {
       const lunes = s => { const d = dS(s), w = (d.getUTCDay() + 6) % 7; return mas(s, -w); };
       const hoyD = new Date().toLocaleDateString('sv-SE'), lh = lunes(hoyD);
       if (!st.iw || st.iw > lh) st.iw = lh;
-      const w = st.iw, semKg = l => { let t = 0; for (let k = 0; k < 7; k++) t += KD[mas(l, k)] || 0; return t; };
+      const w = st.iw, semKg = (l, n) => { let t = 0; for (let k = 0; k < (n || 7); k++) t += KD[mas(l, k)] || 0; return t; };
       const dias = l => { let n = 0; for (let k = 0; k < 7; k++) if ((KD[mas(l, k)] || 0) > 0) n++; return n; };
-      const kw = semKg(w), kp = semKg(mas(w, -7)), nd = dias(w), DN = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+      const actual = w === lh, hasta = actual ? (dS(hoyD).getUTCDay() + 6) % 7 + 1 : 7, kw = semKg(w), kp = semKg(mas(w, -7)), kpi = semKg(mas(w, -7), hasta), nd = dias(w), DN = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
       const fc = s => { const d = dS(s); return d.getUTCDate() + '/' + (d.getUTCMonth() + 1); };
-      const actual = w === lh;
       h += '<div class="card"><h2>Kilos por día y por semana</h2>'
         + '<div class="row" style="justify-content:space-between"><button class="sec" data-iw="' + mas(w, -7) + '">‹ Anterior</button><b style="text-align:center;flex:1">Semana del ' + fc(w) + ' al ' + fc(mas(w, 5)) + (actual ? ' (en curso)' : '') + '</b><button class="sec" data-iw="' + mas(w, 7) + '"' + (actual ? ' disabled style="opacity:.35"' : '') + '>Siguiente ›</button></div>'
-        + '<div class="ikg"><div class="ik"><div class="mut">Esta semana</div><div class="big">' + n0(kw) + ' kg</div><div>' + bd(pct(kw, kp), 'semana ant.') + '</div></div>'
+        + '<div class="ikg"><div class="ik"><div class="mut">Esta semana</div><div class="big">' + n0(kw) + ' kg</div><div>' + bd(pct(kw, kpi), actual ? 'vs mismos días sem. ant.' : 'semana ant.') + '</div></div>'
         + '<div class="ik"><div class="mut">Media por día trabajado</div><div class="big">' + n0(nd ? kw / nd : 0) + ' kg</div><div class="mut">' + nd + ' día' + (nd === 1 ? '' : 's') + ' con kilos · semana ant. ' + n0(kp) + ' kg</div></div></div>';
       const dv = DN.map((x, k) => [x, mas(w, k), KD[mas(w, k)] || 0]), mxd = Math.max(1, ...dv.map(x => x[2]));
       h += '<div class="ibars" style="height:150px">' + dv.map(([x, f, v]) => '<div class="ibc"><div class="ibv">' + (v ? n0(v) : '') + '</div><div class="ibar' + (f === hoyD ? ' on' : '') + '" style="height:' + Math.round(v / mxd * 100) + '%"></div><div class="ibl">' + x + ' ' + fc(f) + '</div></div>').join('') + '</div>';
