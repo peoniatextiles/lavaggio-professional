@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F2EADB">
-<meta name="build" content="20261210164738">
+<meta name="build" content="20261214113005">
 <title>Lavaggio Professional</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -124,7 +124,7 @@ async function hashPin(pin) {
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 }
 
-let CAT = null, USERS = [], ALB = [], HIST = null;
+let CAT = null, USERS = [], ALB = [], HIST = null, HDIA = null;
 let st = {hab:'', v:'login', user:null, selU:null, pin:'', rama:'H', cli:null, conc:null, paq:[], cnt:{}, kgTxt:'', msg:'', ver:null, mes:new Date().toISOString().slice(0,7), busy:false};
 const byId = id => CAT.clientes.find(c => c.id === id);
 
@@ -137,6 +137,7 @@ async function arrancar() {
     if (!c.exists() || !u.exists()) { fail('La app está conectada, pero todavía no tiene cargados los clientes y los usuarios. Avisa a Dirección.'); return; }
     CAT = c.data();
     getDoc(doc(db, 'config', 'historico')).then(s => { if (s.exists()) { HIST = s.data(); if (st.v === 'ind') render(); } }).catch(x => console.error(x));
+    getDoc(doc(db, 'config', 'historico_dias')).then(s => { if (s.exists()) { HDIA = s.data(); if (st.v === 'ind') render(); } }).catch(x => console.error(x));
     USERS = u.data().lista;
     onSnapshot(uRef, s => { if (s.exists()) { USERS = s.data().lista; if (st.v === 'login' || st.v === 'usuarios') render(); } });
     onSnapshot(cRef, s => { if (s.exists()) { CAT = s.data(); if (st.v !== 'alb' && st.v !== 'repaso') render(); } });
@@ -285,6 +286,30 @@ function render() {
       + (m === hoy ? '<div class="lock">Mes en curso: las comparaciones salen a medias.</div>' : '') + (HIST ? '' : '<div class="lock">Cargando el historial…</div>') + '</div>'
       + '<div class="ikg"><div class="ik"><div class="mut">Facturado</div><div class="big">' + e0(val(m, 2)) + '</div><div>' + bd(pct(val(m, 2), val(p, 2)), 'mes ant.') + bd(pct(val(m, 2), val(y, 2)), 'año ant.') + '</div></div>'
       + '<div class="ik"><div class="mut">' + (uP ? 'Piezas' : 'Kilos') + '</div><div class="big">' + n0(val(m, qi)) + un + '</div><div>' + bd(pct(val(m, qi), val(p, qi)), 'mes ant.') + bd(pct(val(m, qi), val(y, qi)), 'año ant.') + '</div></div></div>';
+
+    if (!c) {
+      const KD = Object.assign({}, (HDIA && HDIA.kg) || {}), hd = (HDIA && HDIA.hasta) || '0000-00-00';
+      ALB.filter(a => !a.anul && a.fecha && a.fecha > hd).forEach(a => { KD[a.fecha] = (KD[a.fecha] || 0) + (a.R.kg || 0); });
+      const dS = s => new Date(s + 'T12:00:00Z'), sD = d => d.toISOString().slice(0, 10), mas = (s, n) => { const d = dS(s); d.setUTCDate(d.getUTCDate() + n); return sD(d); };
+      const lunes = s => { const d = dS(s), w = (d.getUTCDay() + 6) % 7; return mas(s, -w); };
+      const hoyD = new Date().toLocaleDateString('sv-SE'), lh = lunes(hoyD);
+      if (!st.iw || st.iw > lh) st.iw = lh;
+      const w = st.iw, semKg = l => { let t = 0; for (let k = 0; k < 7; k++) t += KD[mas(l, k)] || 0; return t; };
+      const dias = l => { let n = 0; for (let k = 0; k < 7; k++) if ((KD[mas(l, k)] || 0) > 0) n++; return n; };
+      const kw = semKg(w), kp = semKg(mas(w, -7)), nd = dias(w), DN = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+      const fc = s => { const d = dS(s); return d.getUTCDate() + '/' + (d.getUTCMonth() + 1); };
+      const actual = w === lh;
+      h += '<div class="card"><h2>Kilos por día y por semana</h2>'
+        + '<div class="row" style="justify-content:space-between"><button class="sec" data-iw="' + mas(w, -7) + '">‹ Anterior</button><b style="text-align:center;flex:1">Semana del ' + fc(w) + ' al ' + fc(mas(w, 5)) + (actual ? ' (en curso)' : '') + '</b><button class="sec" data-iw="' + mas(w, 7) + '"' + (actual ? ' disabled style="opacity:.35"' : '') + '>Siguiente ›</button></div>'
+        + '<div class="ikg"><div class="ik"><div class="mut">Esta semana</div><div class="big">' + n0(kw) + ' kg</div><div>' + bd(pct(kw, kp), 'semana ant.') + '</div></div>'
+        + '<div class="ik"><div class="mut">Media por día trabajado</div><div class="big">' + n0(nd ? kw / nd : 0) + ' kg</div><div class="mut">' + nd + ' día' + (nd === 1 ? '' : 's') + ' con kilos · semana ant. ' + n0(kp) + ' kg</div></div></div>';
+      const dv = DN.map((x, k) => [x, mas(w, k), KD[mas(w, k)] || 0]), mxd = Math.max(1, ...dv.map(x => x[2]));
+      h += '<div class="ibars" style="height:150px">' + dv.map(([x, f, v]) => '<div class="ibc"><div class="ibv">' + (v ? n0(v) : '') + '</div><div class="ibar' + (f === hoyD ? ' on' : '') + '" style="height:' + Math.round(v / mxd * 100) + '%"></div><div class="ibl">' + x + ' ' + fc(f) + '</div></div>').join('') + '</div>';
+      const sw = []; for (let k = 11; k >= 0; k--) sw.push(mas(w, -7 * k));
+      const sv = sw.map(l => semKg(l)), mxw = Math.max(1, ...sv);
+      h += '<h3 style="margin:10px 0 0">Últimas 12 semanas</h3><div class="ibars" style="height:150px">' + sw.map((l, k) => '<button class="ibc" style="background:none;border:0;padding:0;min-height:0;color:inherit" data-iw="' + l + '"><div class="ibv">' + (sv[k] ? n0(sv[k]) : '') + '</div><div class="ibar' + (l === w ? ' on' : '') + '" style="height:' + Math.round(sv[k] / mxw * 100) + '%"></div><div class="ibl">' + fc(l) + '</div></button>').join('') + '</div>'
+        + '<p class="mut" style="font-size:13px;margin:0">Solo kilos (las prendas por unidades no cuentan). Hasta noviembre, kilos de Tinto Coruña desde marzo de 2026; desde diciembre, todos los albaranes de la app. Toca una barra para ver esa semana.</p></div>';
+    }
     const i = MS.indexOf(m), lab = MS.slice(Math.max(0, i - 12), i + 1), mx = Math.max(1, ...lab.map(x => val(x, 2)));
     h += '<div class="card"><h2>Facturado por mes' + (c ? ' · ' + e(nom(c)) : '') + '</h2><div class="ibars">' + lab.map(x => '<div class="ibc" title="' + e(mesTxt(x)) + ': ' + e0(val(x, 2)) + '">' + (x === m ? '<div class="ibv">' + n0(val(x, 2)) + ' €</div>' : '') + '<div class="ibar' + (x === m ? ' on' : '') + '" style="height:' + Math.round(val(x, 2) / mx * 100) + '%"></div><div class="ibl">' + MESES[+x.slice(5) - 1].slice(0, 3) + ' ' + x.slice(2, 4) + '</div></div>').join('') + '</div></div>';
     const fila = (attr, on, t1, t2, tot, q1, q2) => '<button class="irow' + (on ? ' on' : '') + '" ' + attr + '><span><b>' + t1 + '</b><br><span class="mut">' + t2 + '</span></span><span style="text-align:right"><b>' + tot + '</b><br>' + bd(q1, '') + bd(q2, '') + '</span></button>';
@@ -381,6 +406,7 @@ document.addEventListener('click', async ev => {
   if (d.rc) { st.rc = d.rc; st.v = 'resumen'; return render(); }
   if (d.ic != null) { st.ic = d.ic; return render(); }
   if (d.im) { st.im = d.im; return render(); }
+  if (d.iw) { st.iw = d.iw; return render(); }
   if (d.anu) {
     const n = +d.anu;
     modal('<h2>Anular albarán ' + (n < 0 ? 'T-' + (-n) : pad4(n)) + '</h2><label for="mot">Motivo</label><input id="mot" class="kg" style="width:100%;text-align:left" autocomplete="off"><div class="row"><button class="sec" data-a="nomod" style="flex:1">No anular</button><button class="pri" id="okan" style="flex:1">Anular</button></div>');
