@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F2EADB">
-<meta name="build" content="20261215121944">
+<meta name="build" content="20261215122914">
 <title>Lavaggio Professional</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -223,7 +223,7 @@ function render() {
   }
   if (st.v === 'clientes') {
     const ls = CAT.clientes.filter(x => x.rama === st.rama);
-    h = '<h1>¿Para qué cliente es el albarán?</h1><div class="tabs"><button class="' + (st.rama === 'H' ? 'pri' : 'sec') + '" data-r="H">Hostelería</button><button class="' + (st.rama === 'S' ? 'pri' : 'sec') + '" data-r="S">Salud y estética</button></div><div class="grid">' + ls.map(x => '<button class="cli" data-c="' + e(x.id) + '" ' + (x.pend ? 'disabled' : '') + '>' + e(x.n) + '<small>' + (x.pend ? 'Precios pendientes' : e(resumen(x))) + '</small></button>').join('') + '</div>';
+    h = '<h1>¿Para qué cliente es el albarán?</h1><div class="tabs"><button class="' + (st.rama === 'H' ? 'pri' : 'sec') + '" data-r="H">Hostelería</button><button class="' + (st.rama === 'S' ? 'pri' : 'sec') + '" data-r="S">Salud y estética</button></div><div class="grid">' + ls.map(x => '<button class="cli" data-c="' + e(x.id) + '" ' + (x.pend ? 'disabled' : '') + '>' + e(x.n) + (x.pend ? '<small>Precios pendientes</small>' : '') + '</button>').join('') + '</div>';
   }
   if (st.v === 'alb') {
     const R = calc(c, st.paq, st.cnt), kc = Object.keys(c.kg || {}), pc = (c.orden || Object.keys(c.pr || {})).filter(k => (c.pr || {})[k] != null);
