@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F2EADB">
-<meta name="build" content="20261214113207">
+<meta name="build" content="20261215121944">
 <title>Lavaggio Professional</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -30,7 +30,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .cli{text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:14px 16px;min-height:80px;display:flex;flex-direction:column;justify-content:center;gap:4px}
 .cli.sel{border:3px solid var(--nav)}body[data-rama] .cli{border-left:5px solid var(--ac)}body[data-rama] .cli small{color:var(--acd)}
-.ico{flex:none;color:var(--acd)}.pl .t{flex:1}.habbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}.habbar button.hb{min-height:44px;padding:0 14px;font-size:15px;border-radius:10px}.habbar input.kg{width:120px;min-height:44px;font-size:17px;text-align:left}.habon{background:var(--act);color:var(--acd);border-radius:10px;padding:8px 12px;font-size:15px}.rtag{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:var(--act);color:var(--acd);font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;border-radius:20px}.rtag i{width:8px;height:8px;border-radius:50%;background:var(--ac)}body[data-rama] main>.card:first-child{border-top:6px solid var(--ac)}.tabs button[data-r].pri{border:0}.tabs button[data-r=H].pri{background:#D9A441;color:#1F2A29}.tabs button[data-r=S].pri{background:#00AEA5;color:#fff}.tabs button[data-r].sec{background:var(--nav2);border:0;color:var(--mut)}
+.ico{flex:none;color:var(--acd)}.pl .t{flex:1}.ktiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.ktile{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 8px 10px;min-height:118px;color:var(--ink)}.ktile .ico{color:var(--acd)}.ktile b{font-size:16px;margin-top:4px}.ktile small{color:var(--mut);font-weight:400}.ktile:active{background:var(--ac);border-color:var(--ac)}.kmore{grid-column:1/-1;background:transparent;border:1.5px dashed var(--line);color:var(--mut);border-radius:12px;min-height:44px;font-weight:400}.habbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}.habbar button.hb{min-height:44px;padding:0 14px;font-size:15px;border-radius:10px}.habbar input.kg{width:120px;min-height:44px;font-size:17px;text-align:left}.habon{background:var(--act);color:var(--acd);border-radius:10px;padding:8px 12px;font-size:15px}.rtag{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:var(--act);color:var(--acd);font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;border-radius:20px}.rtag i{width:8px;height:8px;border-radius:50%;background:var(--ac)}body[data-rama] main>.card:first-child{border-top:6px solid var(--ac)}.tabs button[data-r].pri{border:0}.tabs button[data-r=H].pri{background:#D9A441;color:#1F2A29}.tabs button[data-r=S].pri{background:#00AEA5;color:#fff}.tabs button[data-r].sec{background:var(--nav2);border:0;color:var(--mut)}
 .cli small{color:var(--mut);font-weight:500;font-size:14px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -174,7 +174,7 @@ alfombrilla:'<path d="M10 24 L50 24 L54 44 L6 44 Z"/><path d="M12 44 L11 50 M21 
 bolsa:'<path d="M14 20 L46 20 L50 56 L10 56 Z"/><path d="M22 20 Q22 8 30 8 Q38 8 38 20"/>',
 percha:'<path d="M30 16 Q30 10 34 10 Q38 10 38 6 Q38 2 33 3"/><path d="M30 16 L54 40 L6 40 Z"/>'
 };
-const ICO_REGLAS = [[/casaca|chaquetilla/,'casaca'],[/bata/,'bata'],[/nordic|edredon|colcha|manta/,'edredon'],[/almohad|cojin/,'almohada'],[/pantal/,'pantalon'],[/niki|polo|camiseta/,'niki'],[/camisa|blusa/,'camisa'],[/corbata/,'corbata'],[/mantel/,'manteleria'],[/servillet/,'servilleta'],[/toall|albornoz/,'toalla'],[/sabana|sabanilla|bajera|encimera/,'sabana'],[/alfombr/,'alfombrilla'],[/traje|chaqueta|americana|blazer/,'traje'],[/vestido/,'vestido'],[/falda/,'falda'],[/jersey|sueter|chaleco|rebeca/,'jersey'],[/abrigo|gabardina|cazadora|anorak|plumifero/,'abrigo'],[/delantal|mandil/,'delantal'],[/bolsa|kilo|colada/,'bolsa']];
+const ICO_REGLAS = [[/uniforme/,'casaca'],[/casaca|chaquetilla/,'casaca'],[/bata/,'bata'],[/nordic|edredon|colcha|manta/,'edredon'],[/almohad|cojin/,'almohada'],[/pantal/,'pantalon'],[/niki|polo|camiseta/,'niki'],[/camisa|blusa/,'camisa'],[/corbata/,'corbata'],[/mantel/,'manteleria'],[/servillet/,'servilleta'],[/toall|albornoz/,'toalla'],[/sabana|sabanilla|bajera|encimera/,'sabana'],[/alfombr/,'alfombrilla'],[/traje|chaqueta|americana|blazer/,'traje'],[/vestido/,'vestido'],[/falda/,'falda'],[/jersey|sueter|chaleco|rebeca/,'jersey'],[/abrigo|gabardina|cazadora|anorak|plumifero/,'abrigo'],[/delantal|mandil/,'delantal'],[/bolsa|kilo|colada|ropa|varios/,'bolsa']];
 function icoDe(nombre) { const n = (nombre || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); for (const [r, k] of ICO_REGLAS) if (r.test(n)) return k; return 'percha'; }
 function icoSvg(nombre, s) { return '<svg class="ico" viewBox="0 0 60 60" width="' + (s || 40) + '" height="' + (s || 40) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + ICO[icoDe(nombre)] + '</svg>'; }
 function esc(k, n) { for (const t of CAT.escalas[k].e) if (n <= t.h) return t.p; return CAT.escalas[k].e.at(-1).p; }
@@ -228,7 +228,16 @@ function render() {
   if (st.v === 'alb') {
     const R = calc(c, st.paq, st.cnt), kc = Object.keys(c.kg || {}), pc = (c.orden || Object.keys(c.pr || {})).filter(k => (c.pr || {})[k] != null);
     h = '<div class="card"><div class="row"><div style="flex:1"><h1>' + e(c.n) + '</h1><div class="mut">' + e(c.r || '') + '</div><span class="rtag"><i></i>' + (c.rama === 'H' ? 'Hostelería' : 'Salud y estética') + '</span></div><button class="sec" data-a="cancel">Cancelar</button></div><div class="lock">' + lockSvg + 'Precios fijos de la tarifa de este cliente. Aquí no se pueden cambiar.</div></div>';
-    if (kc.length) h += '<div class="card"><h2>Paquetes por kilos</h2>' + (st.paq.length ? '<table><tr><th>Paq.</th><th>Concepto</th><th class="n">Kilos</th><th class="n">Importe</th><th></th></tr>' + st.paq.map((p, i) => '<tr><td>' + (i + 1) + '</td><td>' + e(p.c) + '</td><td class="n">' + eur(p.kg) + ' kg</td><td class="n">' + (c.plana ? '—' : eur(r2(p.kg * p.p)) + ' €') + '</td><td class="n"><button class="sec" style="min-height:44px" data-del="' + i + '" aria-label="Quitar paquete ' + (i + 1) + '">Quitar</button></td></tr>').join('') + '</table>' : '<p class="mut">Aún no hay paquetes.</p>') + '<div class="row">' + kc.map(k => '<button class="' + (st.conc === k ? 'pri' : 'sec') + '" data-conc="' + e(k) + '">' + e(k) + ' <small style="font-weight:500">' + (c.plana ? 'tarifa plana' : eur(c.kg[k]) + ' €/kg') + '</small></button>').join('') + '</div><div class="row"><label for="kg">Kilos del paquete</label><input id="kg" class="kg" inputmode="decimal" autocomplete="off" value="' + e(st.kgTxt) + '" placeholder="0,00"><button class="pri" data-a="addp">+ Añadir paquete</button></div>' + (st.msg ? '<div class="err">' + e(st.msg) + '</div>' : '') + '</div>';
+    if (kc.length) { const nk = k => k.replace(/ \(kg\)$/, '').trim(), desde = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10), usos = {};
+      ALB.filter(a => a.cid === c.id && !a.anul && a.fecha >= desde).forEach(a => ((a.R || {}).L || []).forEach(l => { const m = /^Paq\. \d+ · (.*)$/.exec(l.t); if (m) usos[nk(m[1])] = (usos[nk(m[1])] || 0) + 1; }));
+      let vis = kc.filter(k => (usos[nk(k)] || 0) >= 2);
+      for (const k of kc) { if (vis.length >= 2) break; if (!vis.includes(k) && !/uniforme|colada/i.test(k)) vis.push(k); }
+      if (!vis.length) vis = kc.slice();
+      const otros = kc.filter(k => !vis.includes(k)), muestra = st.otros ? kc : kc.filter(k => vis.includes(k));
+      h += '<div class="card"><h2>Paquetes por kilos</h2>' + (st.paq.length ? '<table><tr><th>Paq.</th><th>Concepto</th><th class="n">Kilos</th><th class="n">Importe</th><th></th></tr>' + st.paq.map((p, i) => '<tr><td>' + (i + 1) + '</td><td><span style="display:inline-flex;align-items:center;gap:8px">' + icoSvg(p.c, 28) + e(p.c) + '</span></td><td class="n">' + eur(p.kg) + ' kg</td><td class="n">' + (c.plana ? '—' : eur(r2(p.kg * p.p)) + ' €') + '</td><td class="n"><button class="sec" style="min-height:44px" data-del="' + i + '" aria-label="Quitar paquete ' + (i + 1) + '">Quitar</button></td></tr>').join('') + '</table>' : '<p class="mut">Aún no hay paquetes.</p>')
+        + '<div class="row"><label for="kg">Kilos de la bolsa</label><input id="kg" class="kg" inputmode="decimal" autocomplete="off" value="' + e(st.kgTxt) + '" placeholder="0,00"></div>'
+        + '<p class="mut" style="margin:8px 0 6px">Escribe los kilos y toca lo que hay en la bolsa:</p><div class="ktiles">' + muestra.map(k => '<button class="ktile" data-addc="' + e(k) + '">' + icoSvg(k, 46) + '<b>' + e(k) + '</b><small>' + (c.plana ? 'tarifa plana' : eur(c.kg[k]) + ' €/kg') + '</small></button>').join('')
+        + (otros.length && !st.otros ? '<button class="kmore" data-a="otros">+ Otros: ' + otros.map(e).join(' · ') + '</button>' : '') + '</div>' + (st.msg ? '<div class="err">' + e(st.msg) + '</div>' : '') + '</div>'; }
     if (pc.length) { const SP = ' · solo planchado', cnt = (k, t) => '<span style="font-size:14px;min-width:120px;text-align:right">' + t + '</span><button class="sec" data-m="' + e(k) + '" aria-label="Quitar una ' + e(k) + '">−</button><span class="qty">' + (st.cnt[k] || 0) + '</span><button class="sec" data-p="' + e(k) + '" aria-label="Añadir una ' + e(k) + '">+</button>';
       const nom = k => e(k.includes(' · ') ? k.split(' · ').slice(1).join(' · ') : k);
       const fila = k => { const v = c.pr[k], n = st.cnt[k] || 0; if (c.pr[k + SP] != null && typeof v !== 'string') return '<div class="row" style="flex-wrap:wrap;align-items:center">' + icoSvg(k, 40) + '<span style="flex:1;min-width:140px">' + nom(k) + '<br><small class="mut">' + eur(v) + ' € · solo pl. ' + eur(c.pr[k + SP]) + ' €</small></span><div style="display:flex;flex-direction:column;gap:6px"><div class="row" style="margin:0;justify-content:flex-end">' + cnt(k, 'Lavar y planchar') + '</div><div class="row" style="margin:0;justify-content:flex-end">' + cnt(k + SP, 'Solo planchar') + '</div></div></div>'; return '<div class="row">' + icoSvg(k, 40) + '<span style="flex:1">' + e(k.includes(' · ') ? k.split(' · ').slice(1).join(' · ') : k) + '<br><small class="mut">' + (c.plana ? 'se cuentan las unidades' : typeof v === 'string' ? 'Precio por escala (' + e(CAT.escalas[v].t) + ')' : eur(v) + ' € / ud.') + '</small></span><button class="sec" data-m="' + e(k) + '" aria-label="Quitar una ' + e(k) + '">−</button><span class="qty">' + n + '</span><button class="sec" data-p="' + e(k) + '" aria-label="Añadir una ' + e(k) + '">+</button></div>'; };
@@ -339,7 +348,7 @@ function render() {
   }
   app.innerHTML = h;
   const hi = document.getElementById('habin'); if (hi) hi.onkeydown = ev => { if (ev.key === 'Enter') { const b = document.querySelector('[data-a=habadd]'); if (b) b.click(); } };
-  const k = document.getElementById('kg'); if (k) { k.oninput = () => { st.kgTxt = k.value; }; k.onkeydown = ev => { if (ev.key === 'Enter') addP(); }; }
+  const k = document.getElementById('kg'); if (k) { k.oninput = () => { st.kgTxt = k.value; }; k.onkeydown = ev => { if (ev.key === 'Enter') { const kk = Object.keys((byId(st.cli) || {}).kg || {}); st.conc = kk.length === 1 ? kk[0] : null; addP(); } }; }
   const ms = document.getElementById('mes'); if (ms) ms.onchange = () => { st.mes = ms.value; render(); };
   const ic = document.getElementById('icli'); if (ic) ic.onchange = () => { st.ic = ic.value; render(); };
   const im = document.getElementById('imes'); if (im) im.onchange = () => { st.im = im.value; render(); };
@@ -355,9 +364,9 @@ function wa(a) { const t = 'Lavaggio Professional · Albarán ' + lbl(a) + ' · 
 
 function addP() {
   const v = parseFloat(String(st.kgTxt).replace(',', '.')); st.msg = '';
-  if (!st.conc) { st.msg = 'Elige primero el concepto.'; return render(); }
+  if (!st.conc) { st.msg = 'Toca el dibujo de lo que hay en la bolsa.'; return render(); }
   if (!(v > 0)) { st.msg = 'Escribe los kilos del paquete (por ejemplo 15,12).'; return render(); }
-  const go = () => { st.paq.push({c:st.conc, kg:r2(v), p:byId(st.cli).kg[st.conc]}); st.kgTxt = ''; modal(''); render(); const k = document.getElementById('kg'); if (k) k.focus(); };
+  const go = () => { st.paq.push({c:st.conc, kg:r2(v), p:byId(st.cli).kg[st.conc]}); st.kgTxt = ''; st.conc = null; st.otros = false; modal(''); render(); const k = document.getElementById('kg'); if (k) k.focus(); };
   if (v > 40) { modal('<h2>¿Seguro?</h2><p>Has puesto <b>' + eur(v) + ' kg</b> en un solo paquete. Es mucho para una bolsa.</p><div class="row"><button class="sec" data-a="nomod" style="flex:1">Corregir</button><button class="pri" id="si" style="flex:1">Sí, es correcto</button></div>'); document.getElementById('si').onclick = go; return; }
   go();
 }
@@ -395,8 +404,9 @@ document.addEventListener('click', async ev => {
     return render();
   }
   if (d.r) { st.rama = d.r; return render(); }
-  if (d.c) { const c = byId(d.c); st.cli = d.c; st.paq = []; st.cnt = {}; st.hab = ''; st.kgTxt = ''; st.msg = ''; st.conc = Object.keys(c.kg || {})[0] || null; st.v = 'alb'; return render(); }
+  if (d.c) { const c = byId(d.c); st.cli = d.c; st.paq = []; st.cnt = {}; st.hab = ''; st.kgTxt = ''; st.msg = ''; st.conc = null; st.otros = false; st.v = 'alb'; return render(); }
   if (d.conc) { st.conc = d.conc; return render(); }
+  if (d.addc) { const k = document.getElementById('kg'); if (k) st.kgTxt = k.value; st.conc = d.addc; addP(); if (st.msg) st.conc = null; return; }
   if (d.del != null) { st.paq.splice(+d.del, 1); return render(); }
   if (d.hab) { st.hab = d.hab; return render(); }
   if (d.p) { st.cnt[d.p] = (st.cnt[d.p] || 0) + 1; return render(); }
@@ -423,6 +433,7 @@ document.addEventListener('click', async ev => {
   if (a === 'nomod') return modal('');
   if (a === 'salir') { st = {...st, v:'login', user:null, selU:null, pin:'', cli:null, paq:[], cnt:{}, msg:''}; return render(); }
   if (['clientes', 'hist', 'precios', 'usuarios', 'ind'].includes(a)) return salirConfirm(() => { st.v = a; });
+  if (a === 'otros') { const k = document.getElementById('kg'); if (k) st.kgTxt = k.value; st.otros = true; return render(); }
   if (a === 'habadd') { const i = document.getElementById('habin'), v = i ? i.value.trim().replace(/[|]/g, '') : ''; if (!v) { if (i) i.focus(); return; } st.hab = v; return render(); }
   if (a === 'cancel') { st.paq = []; st.cnt = {}; st.cli = null; st.v = 'clientes'; return render(); }
   if (a === 'addp') return addP();
