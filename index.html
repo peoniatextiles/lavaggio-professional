@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F2EADB">
-<meta name="build" content="20261215161907">
+<meta name="build" content="20261219123000">
 <title>Lavaggio Professional</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -44,6 +44,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px 6px;border-top:1px 
 input.kg,select.kg{min-height:52px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font-size:20px;background:var(--card);color:var(--ink)}
 input.kg{width:150px;text-align:right}
 .qty{width:48px;text-align:center;font-weight:700;font-size:20px}
+.qb{width:60px;min-height:44px;padding:0 4px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:10px}.qbig{font-family:"Cormorant Garamond",Georgia,serif;font-size:56px;font-weight:600;text-align:center;line-height:1}
 .pad{display:grid;grid-template-columns:repeat(3,72px);gap:10px;justify-content:center}
 .pad button{min-height:64px;font-size:24px}
 .dots{font-size:30px;letter-spacing:10px;text-align:center;min-height:40px}
@@ -61,7 +62,7 @@ input.kg{width:150px;text-align:right}
 .rep{background:#fff;color:#000;padding:18px;font-size:13px}.rep table{width:100%;border-collapse:collapse}.rep th,.rep td{border-bottom:1px solid #ccc;padding:5px 4px;text-align:left;vertical-align:top}.rep .n{text-align:right;white-space:nowrap}.rep tr.tot td{border-top:2px solid #000;font-weight:700}
 @media print{body.a4 .rep{padding:0;font-size:11pt}body.a4 main{max-width:none}
 @page{size:80mm auto;margin:0}header,.noprint,#md{display:none!important}main{padding:0;max-width:none}.tk{box-shadow:none;width:72mm;margin:0 4mm}body{background:#fff}}
-.pgrid{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,1.9fr);gap:24px;align-items:start}@media(max-width:760px){.pgrid{grid-template-columns:1fr}}.pcol h3{margin:2px 0 10px;color:var(--acd);font-size:19px;border-bottom:3px solid var(--ac);padding-bottom:4px}.plist{display:flex;flex-direction:column;gap:8px}.ancha .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.pbox{border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--card)}.pbox.on{border-color:var(--ac);background:var(--act)}.pbox .nm{font-weight:700;font-size:16px}.pbox small{color:var(--mut);font-size:13px}.pl{display:flex;align-items:center;gap:6px;margin-top:4px}.pl .t{flex:1;font-size:14px;color:#4A5568}button.mini{min-height:36px;height:36px;width:36px;padding:0;font-size:20px;border-radius:9px;border-width:1.5px}.pl .qty{width:30px;font-size:18px}</style>
+.pgrid{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,1.9fr);gap:24px;align-items:start}@media(max-width:760px){.pgrid{grid-template-columns:1fr}}.pcol h3{margin:2px 0 10px;color:var(--acd);font-size:19px;border-bottom:3px solid var(--ac);padding-bottom:4px}.plist{display:flex;flex-direction:column;gap:8px}.ancha .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.pbox{border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--card)}.pbox.on{border-color:var(--ac);background:var(--act)}.pbox .nm{font-weight:700;font-size:16px}.pbox small{color:var(--mut);font-size:13px}.pl{display:flex;align-items:center;gap:6px;margin-top:4px}.pl .t{flex:1;font-size:14px;color:#4A5568}button.mini{min-height:36px;height:36px;width:36px;padding:0;font-size:20px;border-radius:9px;border-width:1.5px}.pl .qty{width:30px;font-size:18px}.pl .qb{width:46px;padding:0}</style>
 </head>
 <body>
 <header id="hd" class="noprint"></header>
@@ -253,12 +254,12 @@ function render() {
         + '<div class="row"><label for="kg">Kilos de la bolsa</label><input id="kg" class="kg" inputmode="decimal" autocomplete="off" value="' + e(st.kgTxt) + '" placeholder="0,00"></div>'
         + '<p class="mut" style="margin:8px 0 6px">Escribe los kilos y toca lo que hay en la bolsa:</p><div class="ktiles">' + muestra.map(k => '<button class="ktile" data-addc="' + e(k) + '">' + icoSvg(k, 46) + '<b>' + e(k) + '</b><small>' + (c.plana ? 'tarifa plana' : eur(c.kg[k]) + ' €/kg') + '</small></button>').join('')
         + (otros.length && !st.otros ? '<button class="kmore" data-a="otros">+ Otros: ' + otros.map(e).join(' · ') + '</button>' : '') + '</div>' + (st.msg ? '<div class="err">' + e(st.msg) + '</div>' : '') + '</div>'; }
-    if (pc.length) { const SP = ' · solo planchado', cnt = (k, t) => '<span style="font-size:14px;min-width:120px;text-align:right">' + t + '</span><button class="sec" data-m="' + e(k) + '" aria-label="Quitar una ' + e(k) + '">−</button><span class="qty">' + (st.cnt[k] || 0) + '</span><button class="sec" data-p="' + e(k) + '" aria-label="Añadir una ' + e(k) + '">+</button>';
+    if (pc.length) { const SP = ' · solo planchado', cnt = (k, t) => '<span style="font-size:14px;min-width:120px;text-align:right">' + t + '</span><button class="sec" data-m="' + e(k) + '" aria-label="Quitar una ' + e(k) + '">−</button><button class="qty qb" data-q="' + e(k) + '" aria-label="Escribir cuántas: ' + e(k) + '">' + (st.cnt[k] || 0) + '</button><button class="sec" data-p="' + e(k) + '" aria-label="Añadir una ' + e(k) + '">+</button>';
       const nom = k => e(k.includes(' · ') ? k.split(' · ').slice(1).join(' · ') : k);
-      const fila = k => { const v = c.pr[k], n = st.cnt[k] || 0; if (c.pr[k + SP] != null && typeof v !== 'string') return '<div class="row" style="flex-wrap:wrap;align-items:center">' + icoSvg(k, 40) + '<span style="flex:1;min-width:140px">' + nom(k) + '<br><small class="mut">' + eur(v) + ' € · solo pl. ' + eur(c.pr[k + SP]) + ' €</small></span><div style="display:flex;flex-direction:column;gap:6px"><div class="row" style="margin:0;justify-content:flex-end">' + cnt(k, 'Lavar y planchar') + '</div><div class="row" style="margin:0;justify-content:flex-end">' + cnt(k + SP, 'Solo planchar') + '</div></div></div>'; return '<div class="row">' + icoSvg(k, 40) + '<span style="flex:1">' + e(k.includes(' · ') ? k.split(' · ').slice(1).join(' · ') : k) + '<br><small class="mut">' + (c.plana ? 'se cuentan las unidades' : typeof v === 'string' ? 'Precio por escala (' + e(CAT.escalas[v].t) + ')' : eur(v) + ' € / ud.') + '</small></span><button class="sec" data-m="' + e(k) + '" aria-label="Quitar una ' + e(k) + '">−</button><span class="qty">' + n + '</span><button class="sec" data-p="' + e(k) + '" aria-label="Añadir una ' + e(k) + '">+</button></div>'; };
+      const fila = k => { const v = c.pr[k], n = st.cnt[k] || 0; if (c.pr[k + SP] != null && typeof v !== 'string') return '<div class="row" style="flex-wrap:wrap;align-items:center">' + icoSvg(k, 40) + '<span style="flex:1;min-width:140px">' + nom(k) + '<br><small class="mut">' + eur(v) + ' € · solo pl. ' + eur(c.pr[k + SP]) + ' €</small></span><div style="display:flex;flex-direction:column;gap:6px"><div class="row" style="margin:0;justify-content:flex-end">' + cnt(k, 'Lavar y planchar') + '</div><div class="row" style="margin:0;justify-content:flex-end">' + cnt(k + SP, 'Solo planchar') + '</div></div></div>'; return '<div class="row">' + icoSvg(k, 40) + '<span style="flex:1">' + e(k.includes(' · ') ? k.split(' · ').slice(1).join(' · ') : k) + '<br><small class="mut">' + (c.plana ? 'se cuentan las unidades' : typeof v === 'string' ? 'Precio por escala (' + e(CAT.escalas[v].t) + ')' : eur(v) + ' € / ud.') + '</small></span><button class="sec" data-m="' + e(k) + '" aria-label="Quitar una ' + e(k) + '">−</button><button class="qty qb" data-q="' + e(k) + '" aria-label="Escribir cuántas: ' + e(k) + '">' + n + '</button><button class="sec" data-p="' + e(k) + '" aria-label="Añadir una ' + e(k) + '">+</button></div>'; };
       const grupos = []; pc.filter(k => !(k.endsWith(SP) && c.pr[k.slice(0, -SP.length)] != null)).forEach(k => { const g = k.includes(' · ') ? k.split(' · ')[0] : ''; let G = grupos.find(x => x.g === g); if (!G) grupos.push(G = {g, ks:[]}); G.ks.push(k); });
       if (grupos.length > 1) { const mx = Math.max(...grupos.map(G => G.ks.length));
-        const ctr = k => '<button class="sec mini" data-m="' + e(k) + '" aria-label="Quitar una ' + e(k) + '">−</button><span class="qty">' + (st.cnt[k] || 0) + '</span><button class="sec mini" data-p="' + e(k) + '" aria-label="Añadir una ' + e(k) + '">+</button>';
+        const ctr = k => '<button class="sec mini" data-m="' + e(k) + '" aria-label="Quitar una ' + e(k) + '">−</button><button class="qty qb" data-q="' + e(k) + '" aria-label="Escribir cuántas: ' + e(k) + '">' + (st.cnt[k] || 0) + '</button><button class="sec mini" data-p="' + e(k) + '" aria-label="Añadir una ' + e(k) + '">+</button>';
         const box = (k, sf = '') => { const v = c.pr[k], dual = c.pr[k + SP] != null && typeof v !== 'string', on = (st.cnt[k + sf] || 0) + (dual ? st.cnt[k + SP + sf] || 0 : 0) > 0;
           if (dual) return '<div class="pbox' + (on ? ' on' : '') + '"><div class="nm" style="display:flex;align-items:center;gap:10px">' + icoSvg(k, 34) + nom(k) + '</div><small>' + eur(v) + ' € · solo planchar ' + eur(c.pr[k + SP]) + ' €</small><div class="pl"><span class="t">Lavar y planchar</span>' + ctr(k + sf) + '</div><div class="pl"><span class="t">Solo planchar</span>' + ctr(k + SP + sf) + '</div></div>';
           return '<div class="pbox' + (on ? ' on' : '') + '"><div class="pl" style="margin:0">' + icoSvg(k, 34) + '<span class="t"><span class="nm" style="color:var(--ink)">' + nom(k) + '</span><br><small>' + (c.plana ? 'se cuentan' : typeof v === 'string' ? 'escala' : eur(v) + ' €') + '</small></span>' + ctr(k + sf) + '</div></div>'; };
@@ -276,7 +277,7 @@ function render() {
   }
   if (st.v === 'ticket') {
     const a = ALB.find(x => x.num === st.ver);
-    h = a ? ticket(a) + '<div class="row noprint"><button class="pri" data-a="print" style="flex:1">Imprimir</button><a class="sec btnlink" style="flex:1" href="' + wa(a) + '" target="_blank" rel="noopener">Enviar por WhatsApp</a></div><button class="sec noprint" data-a="clientes">Nuevo albarán</button>' : '<p>Cargando albarán…</p>';
+    h = a ? ticket(a) + '<div class="row noprint"><button class="pri" data-a="print" style="flex:1">Imprimir</button><a class="sec btnlink" style="flex:1" href="' + wa(a) + '" target="_blank" rel="noopener">Enviar por WhatsApp</a></div><button class="sec noprint" data-a="clientes">Nuevo albarán</button>' + (st.user.dir && !a.anul ? '<button class="sec noprint" data-fch="' + a.num + '">Cambiar fecha (Dirección)</button>' : '') : '<p>Cargando albarán…</p>';
   }
   if (st.v === 'hist') {
     const meses = [...new Set(ALB.map(a => mesDe(a.fecha)))].sort().reverse(); if (!meses.includes(st.mes)) meses.unshift(st.mes);
@@ -284,7 +285,7 @@ function render() {
     const porCli = {}; ls.filter(a => !a.anul).forEach(a => { porCli[a.cid] = porCli[a.cid] || {cn:a.cn, n:0, t:0, kg:0, pz:0}; porCli[a.cid].n++; porCli[a.cid].t += a.R.tot; porCli[a.cid].kg += a.R.kg || 0; porCli[a.cid].pz += pzas(a); });
     h = '<h1>Albaranes</h1><div class="row"><label for="mes">Mes</label><select id="mes" class="kg">' + meses.map(m => '<option ' + (m === st.mes ? 'selected' : '') + '>' + e(m) + '</option>').join('') + '</select></div>';
     if (st.user.dir && Object.keys(porCli).length) h += '<div class="card"><h2>Resumen del mes por cliente</h2><p class="mut">Pulsa un cliente para ver e imprimir su resumen.</p><table><tr><th>Cliente</th><th class="n">Albaranes</th><th class="n">Kilos</th><th class="n">Piezas</th><th class="n">Total</th></tr>' + Object.entries(porCli).sort((a, b) => b[1].t - a[1].t).map(([k, v]) => '<tr><td><button class="sec" style="min-height:44px;text-align:left" data-rc="' + e(k) + '">' + e(v.cn) + '</button></td><td class="n">' + v.n + '</td><td class="n">' + (v.kg ? eur(v.kg) : '') + '</td><td class="n">' + (v.pz || '') + '</td><td class="n">' + eur(v.t) + ' €</td></tr>').join('') + '</table></div>';
-    h += ls.length ? '<div class="card"><table><tr><th>N.º</th><th>Fecha</th><th>Cliente</th><th class="n">Total</th><th></th></tr>' + ls.map(a => '<tr class="' + (a.anul ? 'anul' : '') + '"><td>' + lbl(a) + '</td><td>' + e(a.fechaTxt) + '</td><td>' + e(a.cn) + '<br><small class="mut">' + e(a.u) + '</small>' + (a.anul ? '<br><small>Anulado: ' + e(a.anul) + '</small>' : '') + '</td><td class="n">' + eur(a.R.tot) + ' €</td><td class="n"><button class="sec" style="min-height:44px" data-ver="' + a.num + '">Ver</button>' + (st.user.dir && !a.anul ? ' <button class="sec" style="min-height:44px" data-anu="' + a.num + '">Anular</button>' : '') + '</td></tr>').join('') + '</table></div>' : '<p class="mut">No hay albaranes en este mes.</p>';
+    h += ls.length ? '<div class="card"><table><tr><th>N.º</th><th>Fecha</th><th>Cliente</th><th class="n">Total</th><th></th></tr>' + ls.map(a => '<tr class="' + (a.anul ? 'anul' : '') + '"><td>' + lbl(a) + '</td><td>' + e(a.fechaTxt) + '</td><td>' + e(a.cn) + '<br><small class="mut">' + e(a.u) + '</small>' + (a.anul ? '<br><small>Anulado: ' + e(a.anul) + '</small>' : '') + (a.fechaPor ? '<br><small class="mut">Fecha cambiada por ' + e(a.fechaPor) + '</small>' : '') + '</td><td class="n">' + eur(a.R.tot) + ' €</td><td class="n"><button class="sec" style="min-height:44px" data-ver="' + a.num + '">Ver</button>' + (st.user.dir && !a.anul ? ' <button class="sec" style="min-height:44px" data-fch="' + a.num + '">Fecha</button> <button class="sec" style="min-height:44px" data-anu="' + a.num + '">Anular</button>' : '') + '</td></tr>').join('') + '</table></div>' : '<p class="mut">No hay albaranes en este mes.</p>';
   }
   if (st.v === 'ind' && st.user.dir) {
     const H = (HIST && HIST.datos) || {}, hasta = (HIST && HIST.hasta) || '0000-00', D = {}, nm = {};
@@ -426,6 +427,8 @@ document.addEventListener('click', async ev => {
   if (d.hab) { st.hab = d.hab; return render(); }
   if (d.p) { st.cnt[d.p] = (st.cnt[d.p] || 0) + 1; return render(); }
   if (d.m) { st.cnt[d.m] = Math.max(0, (st.cnt[d.m] || 0) - 1); return render(); }
+  if (d.q) { cantManual(d.q); return; }
+  if (d.fch) { cambiarFecha(+d.fch); return; }
   if (d.ver) { st.ver = +d.ver; st.v = 'ticket'; return render(); }
   if (d.rc) { st.rc = d.rc; st.v = 'resumen'; return render(); }
   if (d.ic != null) { st.ic = d.ic; return render(); }
@@ -462,6 +465,29 @@ document.addEventListener('click', async ev => {
     window.addEventListener('afterprint', fin); window.print(); setTimeout(fin, 60000); return;
   }
 });
+// Cantidad escrita a mano (con confirmación)
+function cantManual(k) {
+  const nombre = k.split('|')[0].replace(/^[^·]+ · /, ''), hb = k.includes('|') ? ' · Hab. ' + k.split('|')[1] : '';
+  modal('<h2>¿Cuántas ' + e(nombre) + e(hb) + '?</h2><label for="qn">Escribe la cantidad</label><input id="qn" class="kg" style="width:100%" inputmode="numeric" autocomplete="off" value="' + (st.cnt[k] || '') + '"><div class="row"><button class="sec" data-a="nomod" style="flex:1">Cancelar</button><button class="pri" id="okq" style="flex:1">Siguiente</button></div>');
+  const i = document.getElementById('qn'); i.focus(); i.select();
+  const sig = () => { const t = i.value.trim(); if (!/^\d{1,4}$/.test(t)) { i.focus(); return; } const n = +t;
+    modal('<h2>Confirma la cantidad</h2><p>Vas a poner:</p><div class="qbig">' + n + '</div><p style="text-align:center;font-size:20px"><b>' + e(nombre) + '</b>' + e(hb) + '</p><div class="row"><button class="sec" id="corq" style="flex:1">Corregir</button><button class="pri" id="siq" style="flex:1">Sí, es correcto</button></div>');
+    document.getElementById('corq').onclick = () => cantManual(k);
+    document.getElementById('siq').onclick = () => { st.cnt[k] = n; modal(''); render(); }; };
+  document.getElementById('okq').onclick = sig; i.onkeydown = ev => { if (ev.key === 'Enter') sig(); };
+}
+// Cambiar la fecha de un albarán (solo Dirección)
+function cambiarFecha(n) {
+  const a = ALB.find(x => x.num === n); if (!a || !st.user.dir) return;
+  const hoy = new Date().toLocaleDateString('sv-SE'), txt = f => { const [y, m, d] = f.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('es-ES'); };
+  modal('<h2>Cambiar fecha · Albarán ' + e(lbl(a)) + '</h2><p class="mut">' + e(a.cn) + ' · fecha actual <b>' + e(a.fechaTxt) + '</b></p><label for="nf">Nueva fecha</label><input id="nf" type="date" class="kg" style="width:100%" max="' + hoy + '" value="' + e(a.fecha || hoy) + '"><div class="row"><button class="sec" data-a="nomod" style="flex:1">Cancelar</button><button class="pri" id="okf" style="flex:1">Siguiente</button></div>');
+  document.getElementById('okf').onclick = () => { const f = document.getElementById('nf').value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(f) || f > hoy) { document.getElementById('nf').focus(); return; }
+    if (f === a.fecha) { modal(''); return; }
+    const otroMes = mesDe(f) !== mesDe(a.fecha);
+    modal('<h2>Confirma el cambio</h2><p>Albarán <b>' + e(lbl(a)) + '</b> · ' + e(a.cn) + '</p><p style="font-size:20px">' + e(a.fechaTxt) + ' → <b>' + e(txt(f)) + '</b></p>' + (otroMes ? '<div class="err">Cambia de mes: el albarán pasa al resumen de ' + e(mesDe(f)) + '. Si ese mes ya está facturado, revisa la factura.</div>' : '') + '<div class="row"><button class="sec" data-a="nomod" style="flex:1">Cancelar</button><button class="pri" id="sif" style="flex:1">Cambiar fecha</button></div>');
+    document.getElementById('sif').onclick = async () => { try { const ch = {fecha:f, fechaTxt:txt(f), fechaPor:st.user.n, fechaCuando:new Date().toISOString()}; if (!a.fechaOrig) ch.fechaOrig = a.fecha; await updateDoc(doc(db, 'albaranes', did(n)), ch); modal(''); } catch (x) { alertBox('No se ha podido cambiar la fecha. (' + (x.code || x.message) + ')'); } }; };
+}
 function alertBox(m) { modal('<div class="err">' + e(m) + '</div><button class="pri" data-a="nomod">Cerrar</button>'); }
 
 // Aviso de versión nueva
