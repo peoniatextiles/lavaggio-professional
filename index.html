@@ -53,6 +53,7 @@ input.kg{width:150px;text-align:right}
 .tk{width:302px;margin:0 auto;background:#fff;color:#000;padding:16px 14px;font-size:13px;display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 12px rgba(0,0,0,.15)}
 .tk .s{border-top:1px dashed #000;padding-top:8px}
 .tk .r{display:flex;justify-content:space-between;gap:6px}
+.avserv{background:#FFF4D6;border:2px solid #D9A32F}.avserv .ico{color:#7A5A00}
 .anul{text-decoration:line-through;opacity:.6}
 .btnlink{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;text-decoration:none;font-weight:600}
 .ikg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ik{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
@@ -282,7 +283,7 @@ function render() {
   }
   if (st.v === 'repaso') {
     const R = calc(c, st.paq, st.cnt, st.vars);
-    h = avisoCorr() + '<p class="mut">Comprueba que todo está bien antes de guardar.</p><div class="card" style="border:3px solid var(--nav)"><div class="mut">Cliente</div><h1 style="font-size:36px">' + e(c.n) + '</h1></div>' + lineas(R) + totales(R) + (st.corr ? '<div class="card">' + (R.plana ? '' : '<div class="tot"><span>Antes ' + eur(st.corr.a.R.tot) + ' €</span><span>Ahora ' + eur(R.tot) + ' €</span></div>') + '<label for="cmot">¿Por qué lo corriges?</label><input id="cmot" class="kg" style="width:100%;text-align:left" maxlength="120" autocomplete="off" placeholder="Por ejemplo: faltaba el peso" value="' + e(st.corr.mot) + '"></div>' : '') + '<div class="row"><button class="sec" data-a="volver" style="flex:1">Volver y corregir</button><button class="pri" data-a="guardar" style="flex:1" ' + (st.busy ? 'disabled' : '') + '>' + (st.busy ? 'Guardando…' : st.corr ? 'Guardar corrección' : 'Confirmar y guardar') + '</button></div>' + (st.msg ? '<div class="err">' + e(st.msg) + '</div>' : '');
+    h = avisoCorr() + '<p class="mut">Comprueba que todo está bien antes de guardar.</p><div class="card" style="border:3px solid var(--nav)"><div class="mut">Cliente</div><h1 style="font-size:36px">' + e(c.n) + '</h1></div>' + avisoServ(c, st.paq) + lineas(R) + totales(R) + (st.corr ? '<div class="card">' + (R.plana ? '' : '<div class="tot"><span>Antes ' + eur(st.corr.a.R.tot) + ' €</span><span>Ahora ' + eur(R.tot) + ' €</span></div>') + '<label for="cmot">¿Por qué lo corriges?</label><input id="cmot" class="kg" style="width:100%;text-align:left" maxlength="120" autocomplete="off" placeholder="Por ejemplo: faltaba el peso" value="' + e(st.corr.mot) + '"></div>' : '') + '<div class="row"><button class="sec" data-a="volver" style="flex:1">Volver y corregir</button><button class="pri" data-a="guardar" style="flex:1" ' + (st.busy ? 'disabled' : '') + '>' + (st.busy ? 'Guardando…' : st.corr ? 'Guardar corrección' : 'Confirmar y guardar') + '</button></div>' + (st.msg ? '<div class="err">' + e(st.msg) + '</div>' : '');
   }
   if (st.v === 'ticket') {
     const a = ALB.find(x => x.num === st.ver);
@@ -508,6 +509,14 @@ function addVarios() {
     if (!/^\d{1,4}([.,]\d{1,2})?$/.test(p) || !parseFloat(p.replace(',', '.'))) return mal('vp', 'Escribe el precio (por ejemplo 10,50).');
     st.vars.push({t, n:+n, p:parseFloat(p.replace(',', '.'))}); modal(''); render(); };
   g('okv').onclick = ok; ['vt', 'vn', 'vp'].forEach(id => { g(id).onkeydown = ev => { if (ev.key === 'Enter') ok(); }; }); g('vt').focus();
+}
+// En el repaso: avisar si hay mantelería y ninguna servilleta. No bloquea ni pide nada.
+// Solo a clientes con precio distinto para una y otra por kilo (si cuestan igual, el importe no cambia).
+function avisoServ(c, paq) {
+  const kg = c.kg || {}, m = Object.keys(kg).find(k => /mantel/i.test(k)), s = Object.keys(kg).find(k => /servillet/i.test(k));
+  if (c.plana || !m || !s || kg[m] === kg[s]) return '';
+  if (!paq.some(p => /mantel/i.test(p.c)) || paq.some(p => /servillet/i.test(p.c))) return '';
+  return '<div class="card avserv"><div class="row" style="flex-wrap:nowrap">' + icoSvg(s, 46) + '<div><b>Este albarán no lleva servilletas</b><br>Si alguna bolsa era de servilletas, vuelve y cámbiala: van a ' + eur(kg[s]) + ' €/kg y la mantelería a ' + eur(kg[m]) + ' €/kg. Si no, sigue normal.</div></div></div>';
 }
 // Antes del repaso: avisar si falta el peso (o si no se ha puesto nada)
 function repasar() {
