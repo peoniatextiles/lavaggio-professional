@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruta Lavaggio</title>
+<meta name="theme-color" content="#101418">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de trabajo para el móvil de Carlos: clara, grande, sin adornos.
+   IDEA: la hoja de ruta de reparto en papel, con su casilla por cliente que hay que tachar.
+   PICTURE: la lista "Hoy toca" con la barra de avance es el dibujo.
+   COLOUR and TYPE: blanco, tinta #101418, amarillo #ffd84a solo para lo pendiente; Manrope.
+   LAYOUT: una columna; cabecera con avance, lista, botón grande de terminar jornada abajo. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#5b6570,#9aa5b1);--line:light-dark(#e3e6ea,#2a3038);--card:light-dark(#f6f7f9,#181d23);--y:#ffd84a;--red:light-dark(#b3261e,#ff8a80);--ok:light-dark(#101418,#eef1f4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 120px}
+header h1{font-size:32px;line-height:1.05;margin:4px 0 2px;font-weight:800}
+.sub{color:var(--mut);font-size:15px}
+.tabs{display:flex;gap:8px;margin:14px 0}
+.tabs button{flex:1}
+button{font:inherit;font-weight:700;min-height:48px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);padding:8px 14px;cursor:pointer}
+button.on,button.pri{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.prog{margin:14px 0 6px;background:var(--card);border-radius:14px;padding:14px}
+.big{font-size:40px;font-weight:800;line-height:1}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--ink);transition:width .4s}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+h2{font-size:20px;margin:22px 0 8px}
+.cl{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 14px;margin:8px 0;min-height:64px;font-weight:600}
+.cl .dot{flex:none;width:28px;height:28px;border-radius:50%;border:3px solid var(--y);display:grid;place-items:center;font-weight:800;font-size:15px}
+.cl.done{border-color:var(--ink)}.cl.done .dot{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.cl.miss{border-color:var(--red)}.cl.miss .dot{border-color:var(--red)}
+.cl b{display:block;font-size:17px}.cl small{display:block;color:var(--mut);font-weight:600;font-size:14px}
+.cl small.st{color:var(--ink)}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.foot div{max-width:640px;margin:0 auto;display:flex;gap:8px}.foot button{flex:1;min-height:56px;font-size:17px}
+.sheet{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:5;display:none}
+.sheet.open{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid button{min-height:58px}
+label{display:block;font-weight:700;margin:14px 0 4px}
+input,select,textarea{font:inherit;font-size:17px;width:100%;min-height:50px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 48px;gap:8px;align-items:end;margin-bottom:6px}
+.row button{min-height:50px;padding:0}
+.chk{display:flex;gap:10px;align-items:center;font-weight:600;margin:10px 0}.chk input{width:26px;min-height:26px}
+.err{color:var(--red);font-weight:700;margin:12px 0}
+.note{background:var(--y);color:#101418;border-radius:12px;padding:12px 14px;font-weight:600;margin:12px 0}
+.warn{border:2px solid var(--red);color:var(--red);border-radius:12px;padding:12px 14px;font-weight:600;margin:12px 0}
+.hist{border-collapse:collapse;width:100%;font-size:15px}.hist td,.hist th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.hist th{font-size:13px;color:var(--mut)}.num{text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:1px 7px;background:var(--card)}
+.tag.r{background:var(--red);color:var(--bg)}.tag.k{background:var(--ink);color:var(--bg)}
+.hide{display:none}
+.tkp{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}.tkp.si{border-color:var(--ink)}.tkp.no{border-color:var(--red)}
+.tkp b{font-size:18px}.tkp .grid{margin-top:8px}.tkp select{margin-top:8px}
+.cl small.tks{color:var(--ink);font-weight:800}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:300px;margin:12px 0}.pad button{min-height:62px;font-size:24px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+label.btn{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;min-height:48px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);padding:8px 14px;margin:0;cursor:pointer}
+label.btn.pri{background:var(--ink);color:var(--bg)}
+.vh:focus-visible+label.btn{outline:3px solid var(--y);outline-offset:2px}
+.qrb{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<div class="wrap hide" id="login"></div>
+<div class="wrap hide" id="cuerpo">
+<header>
+  <div class="sub">Lavaggio · Ruta del canal profesional</div>
+  <h1 id="tit">Ruta de hoy</h1>
+  <div class="sub" id="estado">Conectando…</div>
+</header>
+<div class="tabs"><button id="tHoy" class="on">Hoy</button><button id="tHist">Historial</button><button id="tCob">Cobros</button></div>
+
+<section id="vHoy">
+  <div class="prog"><div class="big" id="pNum">0 de 0</div><div class="sub" id="pTxt">clientes de hoy registrados</div><div class="bar"><i id="pBar" style="width:0"></i></div></div>
+  <div id="aviso"></div>
+  <input type="file" id="fileQR" accept="image/*" capture="environment" class="vh" tabindex="-1">
+  <input type="file" id="fileGal" accept="image/*" class="vh" tabindex="-1">
+  <div class="qrb"><label class="btn pri" for="fileQR" data-scan="main" id="bScan" style="min-height:56px;font-size:17px">Escanear albarán (foto al QR)</label><label class="btn" for="fileGal" data-scan="main" style="min-height:56px">QR desde galería</label></div>
+  <input type="file" id="fileTPV" accept="image/*" capture="environment" class="vh" tabindex="-1">
+  <input type="file" id="fileTPVg" accept="image/*" class="vh" tabindex="-1">
+  <h2>Hoy toca</h2>
+  <div id="lista"></div>
+  <h2>Fuera de ruta</h2>
+  <div id="extra"></div>
+  <button id="bOtro" style="width:100%;margin-top:8px">+ Otro cliente</button>
+</section>
+
+<section id="vCob" class="hide"></section>
+<section id="vHist" class="hide">
+  <div id="histTPV"></div>
+  <div id="histLista"><p class="sub">Cargando…</p></div>
+  <div id="histDia"></div>
+</section>
+</div>
+
+<div class="foot hide" id="foot"><div><button class="pri" id="bFin">Terminar jornada</button></div></div>
+
+<div class="sheet" id="sheet"><div class="wrap" id="form"></div></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { initializeFirestore, persistentLocalCache, doc, getDoc, getDocs, writeBatch, setDoc, collection, query, where, orderBy, limit, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+{
+// Los clientes, sus días y quién paga a Carlos NO están en este archivo (el repositorio es público): se leen de config/ruta.
+// config/ruta = {desde:'AAAA-MM-DD', clientes:[{n, c:'AC'|'SC', t:'kg'|'paq'|'tsp', d:'LMXJVS', k:código, cid:id en Lavaggio Professional, tpv, obl, otro, recoge}]}
+// desde = primer día en que se exigen los albaranes. otro = lo lleva otra persona, no Carlos. recoge = el cliente recoge en la tienda.
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let CL=[],DESDE='9999-12-31';
+function ponRuta(r){CL=(r.clientes||[]).map(c=>({d:'',k:'',cid:'',...c,tpv:!!c.tpv,obl:!!c.obl}));DESDE=r.desde||DESDE}
+const DL=['D','L','M','X','J','V','S'];
+const DN=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const TIPO={kg:'Por peso',paq:'Paquete',tsp:'Ticket sin peso'};
+const RES={ent:'Entregué',rec:'Recogí',er:'Entregué y recogí',nada:'Nada que entregar',cerr:'Cliente cerrado',nofui:'No pude ir'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const fromIso=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const fmtKg=n=>(Math.round(n*100)/100).toLocaleString('es-ES')+' kg';
+let db=null,uid=null,errDB='',hoy=iso(new Date()),remote={},cierre=null,unsub=null,cargado=false;
+let cola=lsGet('rutaCola')||[];
+const prog=f=>CL.filter(c=>!c.otro&&!c.recoge&&c.d.includes(DL[fromIso(f).getDay()]));
+
+// ---------- albaranes de Lavaggio Professional ----------
+// Se LEEN de «albaranes» y nunca se escriben desde aquí. Lo que pasa con cada uno va en «entregas/{id}»:
+// estado 'ent' (entregado por Carlos), 'no' (no entregado, con motivo: sigue pendiente), 'pend' (visita anulada),
+// 'dir' (lo llevó Dirección), 'tienda' (recogido en tienda), 'nohay' (no hay que entregarlo). Los tres últimos los marca Dirección.
+let ALB=[],ENT={},albListo=false,albTarde=false;
+const CERRADO=['ent','dir','tienda','nohay'];
+const MOTIVOS=['No me lo dieron en la tienda','No estaba listo','El cliente no lo quiso','No dio tiempo','Se lleva otro día'];
+const pad4=n=>String(n).padStart(4,'0');
+const aid=a=>a.num<0?'T'+(-a.num):pad4(a.num);
+const lbl=a=>a.tinto?String(a.tinto):pad4(a.num);
+const kgA=a=>Math.round(((a.R&&a.R.kg)||0)*100)/100;
+const bolA=a=>Math.max(1,(a.R&&a.R.np)||0);
+function entregas(){const o=Object.assign({},ENT);for(const it of cola)for(const[k,v]of Object.entries(it.ent||{}))o[k]=Object.assign({},o[k]||{},v);return o}
+// Un albarán corregido hereda la entrega del que sustituye.
+function estadoAlb(a,E=entregas()){let x=a,n=0;while(x&&n++<9){const s=E[aid(x)];if(s&&CERRADO.includes(s.estado))return s;x=x.corrigeNum!=null?ALB.find(y=>y.num===x.corrigeNum):null}return E[aid(a)]||null}
+// Un cliente que no esté en la lista sale igual, con el nombre de su albarán: ningún albarán queda escondido.
+function cliAlb(a){return CL.find(c=>c.cid&&[].concat(c.cid).includes(a.cid))||{n:a.cn,c:a.rama==='S'?'SC':'AC',t:kgA(a)?'kg':'paq',d:'',k:'',cid:a.cid}}
+// Día en que hay que llevarlo: el primer día de ruta del cliente; sin día fijo, el siguiente día de trabajo.
+function vence(a,E){
+  const c=cliAlb(a),s=E[aid(a)],dias=c.d||'LMXJVS',d=fromIso(a.fecha);
+  if(!c.d)d.setDate(d.getDate()+1);
+  if(s&&s.estado==='no'&&s.fecha>=iso(d)){const p=fromIso(s.fecha);d.setTime(p.getTime());d.setDate(d.getDate()+1)}
+  for(let i=0;i<8&&!dias.includes(DL[d.getDay()]);i++)d.setDate(d.getDate()+1);
+  return iso(d);
+}
+function porEntregar(){
+  const E=entregas();
+  return ALB.filter(a=>a.fecha>=DESDE&&a.fecha<=hoy&&!a.anul).map(a=>({a,c:cliAlb(a),s:estadoAlb(a,E)})).filter(x=>!x.c.otro&&!x.c.recoge&&!(x.s&&CERRADO.includes(x.s.estado)))
+    .map(x=>({...x,id:aid(x.a),vence:vence(x.a,E),hoyNo:!!(x.s&&x.s.estado==='no'&&x.s.fecha===hoy)})).sort((x,y)=>x.a.fecha.localeCompare(y.a.fecha)||x.a.num-y.a.num);
+}
+const deHoy=x=>x.vence<=hoy&&!x.hoyNo;          // toca llevarlo hoy (o ya va tarde)
+const obliga=x=>deHoy(x)&&x.a.fecha<hoy;        // sin esto resuelto no se puede terminar la jornada
+const cliente=n=>CL.find(c=>c.n===n)||porEntregar().map(x=>x.c).find(c=>c.n===n);
+const txtAlb=a=>(kgA(a)?fmtKg(kgA(a))+' · ':'')+bolA(a)+(bolA(a)>1?' paquetes':' paquete');
+function visitasHoy(){
+  const v=Object.assign({},remote);
+  for(const it of cola) if(it.fecha===hoy&&it.patch.visitas) for(const[k,r] of Object.entries(it.patch.visitas)) v[k]=Object.assign({},v[k]||{},r);
+  return v;
+}
+const deCliente=(vs,n)=>Object.values(vs).filter(r=>r.cliente===n&&!r.anulada).sort((a,b)=>a.ts-b.ts);
+const fmtE=n=>(+n||0).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const nomAlb=a=>a.t||'sin ticket del '+diaC(a.fecha);
+const diaC=f=>{const d=fromIso(f);return DN[d.getDay()].slice(0,3)+' '+d.getDate()+' '+MES[d.getMonth()]};
+function resumen(r){
+  const t=resVisita(r);
+  if(r.cobro)return t+' · '+(esTPV(r)?'TPV ':'Efectivo ')+fmtE(r.cobro.importe)+' · paga '+(r.cobro.albaranes||[]).map(nomAlb).join(', ')+(r.cobro.sinFoto?' · SIN FOTO: '+(r.cobro.motivo||''):'');
+  return r.pago===false||r.pagoTPV===false?t+' · no pagó':t;
+}
+function resVisita(r){
+  const nx=r.noEntregados?.length?' · NO entrega '+r.noEntregados.map(x=>x.alb).join(', '):'';
+  if(r.res==='nofui') return 'No fue: '+(r.motivo||'')+nx;
+  if(r.res==='nada') return 'Nada que entregar'+nx;
+  if(r.res==='cerr') return 'Cliente cerrado'+nx;
+  const p=[];
+  if(r.res==='ent'||r.res==='er'){p.push(r.kg?fmtKg(r.kg):(r.bolsas?.length||0)+' paq.');p.push(r.tickets?.length?'T '+r.tickets.join(', '):'SIN TICKET')}
+  if(r.res==='rec'||r.res==='er') p.push('recoge '+(r.recogidas||0)+(r.ticketRec?' · T '+r.ticketRec:''));
+  return RES[r.res]+' · '+p.join(' · ')+nx;
+}
+
+function render(){
+  const d=fromIso(hoy);
+  $('tit').textContent='Ruta del '+DN[d.getDay()]+' '+d.getDate()+' '+MES[d.getMonth()];
+  const vs=visitasHoy(),pg=prog(hoy);
+  const pe=porEntregar(),de=n=>pe.filter(x=>x.c.n===n&&deHoy(x)),ok=c=>deCliente(vs,c.n).length>0&&!de(c.n).some(obliga);
+  for(const x of pe)if(obliga(x)&&!pg.some(c=>c.n===x.c.n))pg.push(x.c);
+  const hechos=pg.filter(ok).length;
+  $('pNum').textContent=hechos+' de '+pg.length;
+  $('pBar').style.width=(pg.length?hechos/pg.length*100:0)+'%';
+  const kg=Object.values(vs).filter(r=>!r.anulada).reduce((s,r)=>s+(r.kg||0),0);
+  $('pTxt').textContent='clientes de hoy registrados'+(kg?' · '+fmtKg(kg)+' entregados':'');
+  const card=(c,miss)=>{const rs=deCliente(vs,c.n),ts=de(c.n),done=ok(c);
+    return `<button class="cl${done?' done':''}${miss&&!done?' miss':''}" data-c="${esc(c.n)}"><span class="dot">${done?'✓':''}</span><span><b>${esc(c.n)}</b><small class="${done?'st':''}">${done?esc(rs.map(resumen).join(' + ')):esc(rs.length?rs.map(resumen).join(' + '):TIPO[c.t]+' · '+(c.c==='AC'?'Coruña':'Santa Cruz'))}</small>${ts.length?`<small class="tks">Por entregar: ${esc(ts.map(x=>lbl(x.a)+(x.a.fecha<hoy?' ('+diaC(x.a.fecha)+')':'')).join(', '))}</small>`:''}</span></button>`};
+  const falta=window._faltaMarcada;
+  $('lista').innerHTML=pg.length?pg.map(c=>card(c,falta)).join(''):'<p class="sub">Hoy no hay clientes programados.</p>';
+  const ex=[...new Set(Object.values(vs).filter(r=>!r.anulada&&!pg.some(c=>c.n===r.cliente)).map(r=>r.cliente))];
+  $('extra').innerHTML=ex.length?ex.map(n=>card(cliente(n)||{n,t:'kg',c:'AC'})).join(''):'<p class="sub">Ninguno.</p>';
+  let av='';
+  if(errDB) av+=`<div class="warn">${esc(errDB)}</div>`;
+  if(!albListo&&albTarde) av+='<div class="warn">Todavía no se han cargado los albaranes de Lavaggio Professional. Necesitas cobertura un momento.</div>';
+  if(cierre) av+=`<div class="note">Jornada terminada a las ${esc(cierre.hora)}. Si registras algo más, vuelve a pulsar «Terminar jornada».</div>`;
+  if(cola.length) av+=`<div class="warn">${cola.length} registro(s) guardados en el móvil, pendientes de subir. Se suben solos al volver la cobertura.</div>`;
+  if(fotos.length) av+=`<div class="warn">${fotos.length} foto(s) del TPV guardadas en el móvil, pendientes de subir. ${errFoto?esc(errFoto):'Deja la app abierta un momento con cobertura.'}</div>`;
+  $('aviso').innerHTML=av;
+}
+
+// ---------- formulario ----------
+let dec={},man=false,fc=null,llegada=null,res=null,bolsas=[],qrs=[],qrDup=false,qrPend=null;
+function abrir(nombre){
+  tp=nuevoTP();
+  fc=cliente(nombre)||{n:nombre,t:'kg',c:'AC',d:'',k:''};dec={};man=false;
+  llegada=new Date();res=null;bolsas=[{kg:'',t:''}];qrs=[];qrDup=false;qrPend=null;
+  pintarForm();$('sheet').classList.add('open');$('sheet').scrollTop=0;
+}
+function pintarForm(){
+  const ent=res==='ent'||res==='er',rec=res==='rec'||res==='er',kg=fc.t==='kg';
+  const vs=deCliente(visitasHoy(),fc.n).filter(r=>r.fecha===hoy);
+  $('form').innerHTML=`
+  <button id="fX">← Volver</button>
+  <h1 style="font-size:30px;line-height:1.1;margin:14px 0 2px">${esc(fc.n)}</h1>
+  <div class="sub">${esc(TIPO[fc.t])} · Llegada ${hm(llegada)}</div>
+  ${qrs.length?`<div class="note">Leído del QR: ${esc(qrs.map(q=>'albarán '+q.alb+' · '+String(q.kg).replace('.',',')+' kg · '+q.bolsas+' bolsa(s)').join(' / '))}</div>`:''}
+  ${qrDup?'<div class="warn">Este albarán ya se registró hoy. Comprueba que no lo estás apuntando dos veces.</div>':''}
+  <div class="qrb" style="margin-top:12px"><label class="btn" for="fileQR" data-scan="form">Foto al QR del albarán</label><label class="btn" for="fileGal" data-scan="form">QR desde galería</label></div>
+  ${vs.length?`<div class="note">Ya registrado hoy: ${esc(vs.map(resumen).join(' + '))}<br><button id="fAn" style="margin-top:8px;min-height:40px">Anular el último registro</button></div>`:''}
+  <label>¿Qué pasó?</label>
+  <div class="grid">${Object.entries(RES).map(([k,v])=>`<button data-r="${k}" class="${res===k?'on':''}">${v}</button>`).join('')}</div>
+  ${res&&res!=='nofui'&&res!=='cerr'?htmlAlb(ent):''}
+  ${(res==='nofui'||res==='cerr')&&mios().length?`<div class="note">Se quedan sin entregar: ${esc(mios().map(x=>lbl(x.a)).join(', '))}. Volverán a salirte el próximo día.</div>`:''}
+  ${ent&&mios().length&&!man?'<button id="fMan" style="width:100%;margin-top:10px">+ Otro ticket que no sale aquí</button>':''}
+  <div class="${ent&&(man||!mios().length)?'':'hide'}">
+    <label>${mios().length?'Otro ticket que no sale arriba ':'Lo que entregas '}${kg?'(peso y ticket de cada bolsa)':fc.t==='paq'?'(ticket de cada paquete; el peso si lo tienes)':'(ticket)'}</label>
+    ${bolsas.map((b,i)=>`<div class="row"><div><small class="sub">${kg?'Peso kg':'Kg (opcional)'}</small><input inputmode="decimal" data-b="${i}" data-f="kg" value="${esc(b.kg)}" placeholder="0,0"></div><div><small class="sub">Nº ticket</small><input inputmode="numeric" data-b="${i}" data-f="t" value="${esc(b.t)}" placeholder="22340"></div><button data-del="${i}" aria-label="Quitar">×</button></div>`).join('')}
+    <button id="fMas" style="width:100%">+ Otra ${fc.t==='paq'?'paquete':'bolsa'}</button>
+    <div class="chk"><input type="checkbox" id="fSin"><span>No tengo número de ticket</span></div>
+  </div>
+  <div class="${rec?'':'hide'}">
+    <label for="fRec">Bolsas que recoges</label><input id="fRec" inputmode="numeric" placeholder="1">
+    <label for="fTR">Nº de ticket de recogida (si lo hay)</label><input id="fTR" inputmode="numeric">
+  </div>
+  <div class="${res==='nofui'?'':'hide'}"><label for="fMot">¿Por qué no fuiste?</label><input id="fMot" placeholder="Ej.: no dio tiempo, avería…"></div>
+  ${(fc.tpv||fc.obl)&&res&&res!=='nofui'&&res!=='cerr'?htmlCobro(ent):''}
+  <label for="fObs">Observación (opcional)</label><textarea id="fObs" rows="2"></textarea>
+  <div class="err" id="fErr"></div>
+  <button class="pri" id="fOk" style="width:100%;min-height:58px;font-size:18px">Guardar visita</button>`;
+}
+const mios=()=>porEntregar().filter(x=>x.c.n===fc.n&&!x.hoyNo);
+function htmlAlb(ent){
+  const l=ent?mios():mios().filter(obliga);if(!l.length)return'';
+  const mot=x=>`<select data-mot="${esc(x.id)}" aria-label="Motivo del ${esc(lbl(x.a))}" style="margin-top:8px"><option value="">¿Por qué no entregas el ${esc(lbl(x.a))}?</option>${MOTIVOS.map(m=>`<option${dec[x.id]?.m===m?' selected':''}>${m}</option>`).join('')}</select>`;
+  if(!ent)return `<div class="note">Hay tickets hechos para este cliente: ${esc(l.map(x=>lbl(x.a)).join(', '))}. Si los entregas, marca arriba «Entregué».</div>`+l.map(mot).join('');
+  return '<label>Tickets de este cliente</label><p class="sub" style="margin:0 0 8px">En negro, los que entregas. Toca uno para quitarlo o ponerlo.</p><div class="grid">'+l.map(x=>{const on=dec[x.id]?.v==='si';
+    return `<button data-alo="${esc(x.id)}" aria-pressed="${on}" class="${on?'on':''}">${on?'✓ ':''}${esc(lbl(x.a))}<br><small>${esc(txtAlb(x.a))}<br>${x.a.fecha===hoy?'hecho hoy':esc(diaC(x.a.fecha))}</small></button>`}).join('')+'</div>'
+    +l.filter(x=>obliga(x)&&dec[x.id]?.v!=='si').map(mot).join('');
+}
+// Al marcar «Entregué» salen ya puestos los tickets de días anteriores. Los de hoy se tocan solo si los lleva.
+function preponer(){if(res==='ent'||res==='er')for(const x of mios())if(!dec[x.id]||!dec[x.id].v)dec[x.id]={v:x.a.fecha<hoy?'si':'',m:''}}
+$('form').addEventListener('change',e=>{const k=e.target.dataset.mot;if(k)dec[k]={v:(dec[k]||{}).v==='si'?'si':'no',m:e.target.value}});
+function leerBolsas(){leerTP();document.querySelectorAll('#form [data-b]').forEach(i=>{bolsas[+i.dataset.b][i.dataset.f]=i.value.trim()})}
+$('form').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='fX'){$('sheet').classList.remove('open');return}
+  if(t.id==='fOtro'){const q=qrPend,al=q&&ALB.find(x=>+lbl(x)===+q.alb),c=al?cliAlb(al):q&&CL.find(x=>x.k===q.cod);if(c){scanCtx='form';abrir(c.n);aplicarQR(q)}return}
+  const keep=()=>{leerBolsas();return{sin:$('fSin')?.checked,rec:$('fRec')?.value,tr:$('fTR')?.value,mot:$('fMot')?.value,obs:$('fObs')?.value}};
+  const restore=k=>{if(k.sin)$('fSin').checked=true;$('fRec').value=k.rec||'';$('fTR').value=k.tr||'';$('fMot').value=k.mot||'';$('fObs').value=k.obs||''};
+  if(t.dataset.r){const k=keep();res=t.dataset.r;preponer();pintarForm();restore(k);return}
+  if(t.dataset.pag){tp.pag=t.dataset.pag;document.querySelectorAll('#form [data-pag]').forEach(b=>b.classList.toggle('on',b===t));$('tpSi').classList.toggle('hide',tp.pag!=='si');return}
+  if(t.dataset.alb){const k=t.dataset.alb,on=!tp.sel.has(k);on?tp.sel.add(k):tp.sel.delete(k);t.classList.toggle('on',on);t.setAttribute('aria-pressed',on);return}
+  if(t.dataset.alo){const k=keep(),i=t.dataset.alo,d=dec[i]||{};dec[i]={v:d.v==='si'?'no':'si',m:''};pintarForm();restore(k);return}
+  if(t.id==='fMan'){const k=keep();man=true;pintarForm();restore(k);return}
+  if(t.id==='fMas'){const k=keep();bolsas.push({kg:'',t:''});pintarForm();restore(k);return}
+  if(t.dataset.del){const k=keep();bolsas.splice(+t.dataset.del,1);if(!bolsas.length)bolsas.push({kg:'',t:''});pintarForm();restore(k);return}
+  if(t.id==='fAn'){const vs=Object.entries(visitasHoy()).filter(([,r])=>r.cliente===fc.n&&!r.anulada).sort((a,b)=>a[1].ts-b[1].ts);const last=vs.pop();if(last){const ent={};for(const[k,x]of Object.entries(entregas()))if(x.visita===last[0])ent[k]={estado:'pend'};encolar({fecha:hoy,patch:{visitas:{[last[0]]:{anulada:true}}},ent});$('sheet').classList.remove('open')}return}
+  if(t.id==='fOk') guardar();
+});
+function guardar(){
+  leerBolsas();const err=m=>{$('fErr').textContent=m};
+  if(!res) return err('Elige qué pasó en la visita.');
+  const ent=res==='ent'||res==='er',rec=res==='rec'||res==='er',sin=$('fSin').checked;
+  const num=s=>parseFloat(String(s).replace(',','.'));
+  let bs=[];
+  if(ent){
+    bs=bolsas.filter(b=>b.kg||b.t).map(b=>({kg:b.kg?num(b.kg):0,t:b.t}));
+    if(!bs.length&&!mios().some(x=>dec[x.id]?.v==='si')) return err(mios().length?'Marca qué albaranes entregas.':'Anota al menos una bolsa o paquete.');
+    if(bs.some(b=>b.kg&&!(b.kg>0&&b.kg<500))) return err('Revisa el peso: debe ser un número en kg (ej.: 12,4).');
+    if(fc.t==='kg'&&bs.some(b=>!b.kg)) return err('Este cliente va por peso: pon el peso de cada bolsa.');
+    if(!sin&&bs.some(b=>!b.t)) return err('Falta el número de ticket. Si no lo tienes, marca «No tengo número de ticket».');
+  }
+  // Un número escrito a mano nunca frena a Carlos: si cuadra con Lavaggio Professional se enlaza, y si no, José Antonio lo ve en «Reparto».
+  const pend=mios(),raros=[],E=entregas(),min=Math.min(...ALB.map(x=>+lbl(x)));
+  if(ent&&albListo)for(const b of bs)if(b.t){
+    const a=ALB.find(x=>/^\d+$/.test(b.t)&&+lbl(x)===+b.t);
+    if(!a){if(!/^\d{3,}$/.test(b.t)||!+b.t||+b.t>min)raros.push({t:b.t,q:'no existe'});continue}
+    const c=cliAlb(a),s=estadoAlb(a,E);
+    if(a.anul)raros.push({t:b.t,q:'está anulado'});
+    else if(c.n!==fc.n)raros.push({t:b.t,q:'es de '+c.n});
+    else if(s&&CERRADO.includes(s.estado))raros.push({t:b.t,q:'ya constaba entregado'});
+    else if(pend.some(x=>x.a===a)){dec[aid(a)]={v:'si'};b.quitar=true}
+    else b.alb=aid(a);
+  }
+  bs=bs.filter(b=>!b.quitar);
+  const fuera=res==='nofui'||res==='cerr';
+  if(!fuera)for(const x of pend){const d=dec[x.id]||{};
+    if(!obliga(x)) continue;
+    if((!ent||d.v!=='si')&&!d.m) return err('Elige por qué no entregas el albarán '+lbl(x.a)+'.');
+  }
+  if(ent)bs=[...pend.filter(x=>dec[x.id]?.v==='si').map(x=>({kg:kgA(x.a),t:lbl(x.a),alb:x.id,paq:bolA(x.a)})),...bs];
+  const nRec=parseInt($('fRec').value,10);
+  if(rec&&!(nRec>0)) return err('Pon cuántas bolsas recoges.');
+  const mot=$('fMot').value.trim();
+  if(res==='nofui'&&!mot) return err('Explica por qué no fuiste.');
+  const noE=pend.filter(x=>fuera?deHoy(x):dec[x.id]?.m&&(!ent||dec[x.id].v!=='si')).map(x=>({alb:x.id,motivo:fuera?(res==='cerr'?'Cliente cerrado':mot):dec[x.id].m}));
+  let pagoTPV=null,cobro=null;
+  if(res!=='nofui'&&res!=='cerr'){
+    if(!tp.pag&&fc.obl) return err('Di si te ha pagado '+(fc.tpv?'con el TPV':'en efectivo')+': sí o no.');
+    pagoTPV=tp.pag?tp.pag==='si':null;
+    if(pagoTPV){
+      if(tp.leyendo) return err('Espera un segundo: se está preparando la foto.');
+      if(fc.tpv&&!tp.foto&&!tp.sinFoto) return err('Falta la foto del ticket del TPV.');
+      if(fc.tpv&&!tp.foto&&!tp.mot) return err('Explica por qué no tienes el ticket del TPV.');
+      const s=tp.imp.replace(/[€\s]/g,''),imp=/^\d+([.,]\d{1,2})?$|^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(s)?(/,/.test(s)||/^\d{1,3}(\.\d{3})+$/.test(s)?+s.replace(/\./g,'').replace(',','.'):+s):0;
+      if(!(imp>0)) return err('Pon el importe cobrado (ej.: 45,50).');
+      const lista=pendientes(fc.n),albs=lista.filter(a=>tp.sel.has(a.k)).map(({t,fecha})=>({t,fecha}));
+      const pon=a=>{if(!albs.some(b=>b.t===a.t&&b.fecha===a.fecha))albs.push(a)};
+      if(ent&&tp.sel.has('ahora')){const ts=bs.map(b=>b.t).filter(Boolean);ts.forEach(t=>pon({t,fecha:hoy}));if(!ts.length)pon({t:'',fecha:hoy})}
+      const otros=tp.otros.split(/[\s,;]+/).filter(Boolean);
+      if(otros.some(o=>!/^\d+$/.test(o)||!+o)) return err('Revisa los otros albaranes: solo números, separados por comas.');
+      for(const o of otros){const a=lista.find(x=>x.t&&+x.t===+o);pon(a?{t:a.t,fecha:a.fecha}:{t:o,fecha:''})}
+      if(!albs.length) return err('Marca qué albaranes te ha pagado.');
+      cobro={medio:fc.tpv?'tpv':'efectivo',importe:Math.round(imp*100)/100,albaranes:albs};
+      if(fc.tpv)Object.assign(cobro,{sinFoto:!tp.foto,motivo:tp.foto?'':tp.mot});
+    }
+  }
+  const now=new Date();
+  const r={fecha:hoy,cliente:fc.n,canal:fc.c,tipo:fc.t,prog:fc.d.includes(DL[fromIso(hoy).getDay()]),res,llegada:hm(llegada),hora:hm(now),ts:now.getTime(),
+    bolsas:bs,kg:Math.round(bs.reduce((s,b)=>s+b.kg,0)*100)/100,tickets:bs.map(b=>b.t).filter(Boolean),sinTicket:ent&&(sin||bs.some(b=>!b.t)),
+    recogidas:rec?nRec:0,ticketRec:rec?$('fTR').value.trim():'',motivo:mot,obs:$('fObs').value.trim(),qr:qrs.length?qrs:null,noEntregados:noE,ticketsRaros:raros,por:uid||''};
+  if(pagoTPV!==null){r.pago=pagoTPV;if(fc.tpv)r.pagoTPV=pagoTPV}
+  if(cobro){r.cobro=cobro;if(fc.tpv){r.fotoTPV='';r.fotoPend=!!tp.foto}}
+  const id=hoy.replace(/-/g,'')+'-'+now.getTime().toString(36);
+  if(cobro&&tp.foto)guardarFoto({id,fecha:hoy,blob:tp.foto});
+  const base={fecha:hoy,hora:r.hora,ts:r.ts,por:uid||'',visita:id},em={};
+  for(const b of bs)if(b.alb)em[b.alb]={estado:'ent',motivo:'',...base};
+  for(const x of noE)em[x.alb]={estado:'no',motivo:x.motivo,...base};
+  encolar({fecha:hoy,patch:{visitas:{[id]:r}},ent:em});
+  subirFotos();
+  $('sheet').classList.remove('open');
+}
+
+// ---------- QR del albarán ----------
+// La cámara en vivo está bloqueada dentro de los artefactos: el QR se lee de una foto (cámara o galería).
+let scanCtx='main',jsqrP=null;
+// ---------- cobros (TPV y efectivo) ----------
+// cobro.medio: 'tpv' o 'efectivo' (sin medio = tpv).
+const esTPV=r=>r.cobro?.medio!=='efectivo';
+// La visita guarda pagoTPV, cobro{importe,albaranes[{t,fecha}],sinFoto,motivo} y fotoTPV (id de la foto subida).
+// tpvOk:true en una visita = cobro ya comprobado por José Antonio: deja de salir como pendiente.
+const TPV_DESDE='2026-12-01';
+let tp=nuevoTP(),prev=lsGet('rutaPrev')||{},fotos=[],errFoto='',subFoto=false;
+function nuevoTP(){return{pag:'',foto:null,url:'',leyendo:false,sel:new Set(),imp:'',otros:'',sinFoto:false,mot:''}}
+function leerTP(){if(!$('tpSi'))return;tp.imp=$('tpImp').value.trim();tp.otros=$('tpOtros').value.trim();tp.sinFoto=$('tpSF').checked;tp.mot=$('tpMot').value.trim()}
+async function cargarPrev(){
+  if(!db)return;
+  try{
+    const s=await getDocs(query(collection(db,'rutaDias'),orderBy('fecha','desc'),limit(92))),o={};
+    for(const x of s.docs){const d=x.data();if(d.fecha)o[d.fecha]=Object.fromEntries(Object.entries(d.visitas||{}).map(([k,{cliente,fecha,ts,res,tickets,tpvOk,cobro,fotoTPV,fotoPend,anulada}])=>[k,{cliente,fecha,ts,res,tickets,tpvOk,cobro,fotoTPV,fotoPend,anulada}]))}
+    prev=o;lsSet('rutaPrev',prev);
+  }catch(e){}
+}
+function visitasTPV(n){
+  const o=Object.assign({},prev,{[hoy]:visitasHoy()});
+  for(const it of cola)if(it.fecha!==hoy&&it.patch.visitas){const v=o[it.fecha]=Object.assign({},o[it.fecha]);for(const[k,r]of Object.entries(it.patch.visitas))v[k]=Object.assign({},v[k]||{},r)}
+  return Object.values(o).flatMap(v=>deCliente(v,n)).filter(r=>r.fecha>=TPV_DESDE).sort((a,b)=>b.ts-a.ts);
+}
+function pendientes(n){
+  const vs=visitasTPV(n),m=new Map();
+  for(const r of vs)if((r.res==='ent'||r.res==='er')&&!r.tpvOk)for(const t of(r.tickets?.length?r.tickets:['']))m.set(t+'@'+r.fecha,{k:t+'@'+r.fecha,t,fecha:r.fecha});
+  for(const r of vs)for(const a of r.cobro?.albaranes||[]){if(a.fecha)m.delete(a.t+'@'+a.fecha);else for(const[k,p]of m)if(p.t&&+p.t===+a.t)m.delete(k)}
+  return[...m.values()];
+}
+function htmlCobro(ent){
+  const ps=pendientes(fc.n),chip=(k,a,b)=>`<button data-alb="${esc(k)}" aria-pressed="${tp.sel.has(k)}" class="${tp.sel.has(k)?'on':''}">${esc(a)}<br><small>${esc(b)}</small></button>`;
+  return `<label>¿Te ha pagado ${fc.tpv?'con el TPV':'en efectivo'}?${fc.obl?'':' <small class="sub">(solo si te paga ahora)</small>'}</label>
+  <div class="grid"><button data-pag="si" class="${tp.pag==='si'?'on':''}">Sí, ha pagado</button><button data-pag="no" class="${tp.pag==='no'?'on':''}">No ha pagado</button></div>
+  <div id="tpSi" class="${tp.pag==='si'?'':'hide'}">
+    <div class="${fc.tpv?'':'hide'}"><label>Foto del ticket del TPV</label>
+    <div class="qrb"><label class="btn pri" for="fileTPV">Hacer foto al ticket</label><label class="btn" for="fileTPVg">Desde galería</label></div>
+    <div id="tpFoto">${htmlFoto()}</div>
+    <div class="chk"><input type="checkbox" id="tpSF" ${tp.sinFoto?'checked':''}><label for="tpSF" style="margin:0;font-weight:600">No tengo el ticket del TPV</label></div>
+    <div id="tpMotC" class="${tp.sinFoto?'':'hide'}"><label for="tpMot">¿Por qué no lo tienes?</label><input id="tpMot" value="${esc(tp.mot)}"></div></div>
+    <label for="tpImp">Importe cobrado (€)</label><input id="tpImp" inputmode="decimal" placeholder="45,50" value="${esc(tp.imp)}">
+    <label>¿Qué albaranes te ha pagado? Márcalos todos</label>
+    <div class="grid">${ent?chip('ahora','El de ahora','lo que entregas en esta visita'):''}${ps.map(a=>chip(a.k,a.t||'Sin ticket','entregado '+diaC(a.fecha))).join('')}</div>
+    <label for="tpOtros">Otros albaranes que no salen aquí (separados por comas)</label><input id="tpOtros" inputmode="text" value="${esc(tp.otros)}">
+  </div>`;
+}
+function htmlFoto(){return tp.url?`<img src="${esc(tp.url)}" alt="Foto del ticket del TPV" style="display:block;max-width:100%;max-height:260px;border-radius:12px;margin-top:10px"><p class="sub" style="margin:6px 0">Comprueba que se lee. Si no, haz otra.</p>`:''}
+$('form').addEventListener('change',e=>{if(e.target.id==='tpSF')$('tpMotC').classList.toggle('hide',!e.target.checked)});
+for(const id of['fileTPV','fileTPVg'])$(id).addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0],yo=tp;if(!f)return;
+  const pon=h=>{if(tp===yo&&$('tpFoto'))$('tpFoto').innerHTML=h};
+  yo.leyendo=true;pon('<p class="sub">Preparando la foto…</p>');
+  try{
+    const img=await cargarImg(f),W=img.width||img.naturalWidth,H=img.height||img.naturalHeight,s=Math.min(1,1600/Math.max(W,H)),c=document.createElement('canvas');
+    c.width=Math.round(W*s);c.height=Math.round(H*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    let b;for(const q of[.8,.6,.4,.25]){b=await new Promise(z=>c.toBlob(z,'image/jpeg',q));if(!b)throw 0;if(b.size<650000)break}if(b.size>=700000)throw 0; // un documento de Firestore admite 1 MB
+    if(yo.url)URL.revokeObjectURL(yo.url);yo.foto=b;yo.url=URL.createObjectURL(b);pon(htmlFoto());if($('fErr'))$('fErr').textContent='';
+  }catch(x){pon(htmlFoto()+'<div class="err">No se ha podido abrir la foto. Haz otra.</div>')}
+  yo.leyendo=false;e.target.value='';
+});
+// Las fotos esperan en el móvil (IndexedDB) hasta que se suben.
+async function fotoDB(modo,fn){
+  const d=await new Promise((ok,ko)=>{const q=indexedDB.open('rutaFotos',1);q.onupgradeneeded=()=>q.result.createObjectStore('f',{keyPath:'id'});q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)});
+  try{return await new Promise((ok,ko)=>{const x=d.transaction('f',modo),q=fn(x.objectStore('f'));x.oncomplete=()=>ok(q.result);x.onerror=x.onabort=()=>ko(x.error)})}finally{d.close()}
+}
+function guardarFoto(f){fotos.push(f);fotoDB('readwrite',s=>s.put(f)).catch(()=>{errFoto='No cierres la app hasta que se suban.';render()})}
+const aTexto=b=>new Promise((ok,ko)=>{const l=new FileReader();l.onload=()=>ok(l.result);l.onerror=()=>ko(l.error);l.readAsDataURL(b)});
+async function subirFotos(){
+  if(subFoto||!db)return;subFoto=true;
+  try{
+    while(fotos.length){
+      const f=fotos[0],r={id:f.id};await setDoc(doc(db,'rutaFotos',f.id),{fecha:f.fecha,jpg:await aTexto(f.blob)});
+      encolar({fecha:f.fecha,patch:{visitas:{[f.id]:{fotoTPV:r.id,fotoPend:false}}}});
+      fotos.shift();errFoto='';fotoDB('readwrite',s=>s.delete(f.id)).catch(()=>{});
+    }
+  }catch(e){errFoto=e?.code==='permission-denied'?'Sin permiso para guardar fotos: avisa a José Antonio.':'Se volverá a intentar sola.'}
+  subFoto=false;render();
+}
+setInterval(subirFotos,30000);addEventListener('online',subirFotos);
+const fotoBtn=r=>!r.cobro||!esTPV(r)?'':/^[\w-]+$/.test(r.fotoTPV||'')?`<br><button data-foto="${esc(r.fotoTPV)}" style="min-height:40px;margin-top:6px">Ver foto del TPV</button>`:` <span class="tag r">${r.fotoPend?'foto aún sin subir':'sin foto'}</span>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-foto]');if(!b)return;
+  $('form').innerHTML='<button id="fX">← Volver</button><h1 style="font-size:28px;margin:14px 0">Ticket del TPV</h1><img alt="Ticket del TPV" style="display:block;width:100%;border-radius:12px">';
+  const i=$('form').querySelector('img');i.onerror=()=>i.replaceWith('No se ha podido cargar la foto.');getDoc(doc(db,'rutaFotos',b.dataset.foto)).then(s=>{const j=s.exists()&&s.data().jpg;if(!/^data:image\/jpeg;base64,/.test(j||''))throw 0;i.src=j}).catch(()=>i.replaceWith('No se ha podido cargar la foto.'));$('sheet').classList.add('open');$('sheet').scrollTop=0});
+// Cierre de cobros por semana (lunes a domingo) o por mes.
+let cbM='sem',cbN=0;
+function rangoCob(){
+  const h=fromIso(hoy);
+  if(cbM==='mes'){const a=new Date(h.getFullYear(),h.getMonth()+cbN,1),b=new Date(a.getFullYear(),a.getMonth()+1,0);return{a:iso(a),b:iso(b),t:a.toLocaleDateString('es-ES',{month:'long',year:'numeric'})}}
+  const a=new Date(h.getFullYear(),h.getMonth(),h.getDate()-(h.getDay()+6)%7+7*cbN),b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+6);
+  return{a:iso(a),b:iso(b),t:'Del '+diaC(iso(a))+' al '+diaC(iso(b))};
+}
+function pintarCob(){
+  const g=rangoCob(),cs=CL.flatMap(c=>visitasTPV(c.n)).filter(r=>r.cobro&&r.fecha>=g.a&&r.fecha<=g.b).sort((x,y)=>x.ts-y.ts);
+  const sum=l=>l.reduce((s,r)=>s+Math.round((+r.cobro.importe||0)*100),0)/100,ef=cs.filter(r=>!esTPV(r)),tv=cs.filter(esTPV),por={};
+  for(const r of cs)(por[r.cliente]=por[r.cliente]||[]).push(r);
+  $('vCob').innerHTML=`<div class="grid"><button data-cm="sem" class="${cbM==='sem'?'on':''}">Semana</button><button data-cm="mes" class="${cbM==='mes'?'on':''}">Mes</button></div>
+  <div class="prog"><div class="sub">${esc(g.t)}</div><div class="big">${esc(fmtE(sum(cs)))}</div><div class="sub">cobrado en ${cs.length} cobro(s)</div>
+  <p style="margin:10px 0 0;font-weight:700">Efectivo: ${esc(fmtE(sum(ef)))}<br>TPV: ${esc(fmtE(sum(tv)))}</p></div>
+  <div class="grid"><button data-cn="-1">← Anterior</button><button data-cn="1" ${cbN>=0?'disabled style="opacity:.4"':''}>Siguiente →</button></div>
+  ${cs.length?`<h2>Por cliente</h2><table class="hist"><tbody>${Object.entries(por).map(([n,l])=>`<tr><td>${esc(n)}</td><td class="num">${esc(fmtE(sum(l)))}</td></tr>`).join('')}</tbody></table>
+  <h2>Cobro a cobro</h2><table class="hist stack"><thead><tr><th>Día</th><th>Cliente</th><th>Importe</th><th>Albaranes</th></tr></thead><tbody>${cs.map(r=>`<tr><td>${esc(diaC(r.fecha))}</td><td>${esc(r.cliente)}</td><td>${esc(fmtE(r.cobro.importe))} <span class="tag">${esTPV(r)?'TPV':'efectivo'}</span></td><td>${esc((r.cobro.albaranes||[]).map(nomAlb).join(', '))}${fotoBtn(r)}</td></tr>`).join('')}</tbody></table>`:'<p class="sub">No hay cobros anotados en estas fechas.</p>'}`;
+}
+$('vCob').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.cm){cbM=b.dataset.cm;cbN=0;pintarCob()}else if(b.dataset.cn){cbN=Math.min(0,cbN+ +b.dataset.cn);pintarCob()}});
+$('tCob').onclick=()=>{for(const k of['tHoy','tHist'])$(k).classList.remove('on');$('tCob').classList.add('on');for(const k of['vHoy','vHist','foot'])$(k).classList.add('hide');$('vCob').classList.remove('hide');pintarCob();cargarPrev().then(pintarCob)};
+for(const k of['tHoy','tHist'])$(k).addEventListener('click',()=>{$('tCob').classList.remove('on');$('vCob').classList.add('hide')});
+function pintarTPV(){
+  $('histTPV').innerHTML=CL.filter(c=>c.obl).map(c=>{
+    const ps=pendientes(c.n),cs=visitasTPV(c.n).filter(r=>r.cobro).slice(0,10);
+    return `<h2>${esc(c.n)} · ${c.tpv?'TPV':'efectivo'}</h2><div class="${ps.length?'warn':'note'}">${ps.length?ps.length+' albarán(es) entregados sin cobro anotado:<br>'+esc(ps.map(a=>(a.t||'sin ticket')+' ('+diaC(a.fecha)+')').join(' · ')):'Todos los albaranes tienen su cobro anotado.'}</div>`+
+    (cs.length?`<table class="hist stack"><thead><tr><th>Cobro</th><th>Importe</th><th>Albaranes</th></tr></thead><tbody>${cs.map(r=>`<tr><td>${esc(diaC(r.fecha))}</td><td>${esc(fmtE(r.cobro.importe))}</td><td>${esc((r.cobro.albaranes||[]).map(nomAlb).join(', '))}${fotoBtn(r)}</td></tr>`).join('')}</tbody></table>`:'<p class="sub">Aún no hay cobros anotados.</p>')}).join('')+'<h2>Días</h2>';
+}
+const JSQR=['https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js','https://unpkg.com/jsqr@1.4.0/dist/jsQR.js'];
+function cargarJsQR(){
+  if(window.jsQR)return Promise.resolve(true);
+  if(!jsqrP)jsqrP=(async()=>{
+    for(const u of JSQR){
+      const ok=await new Promise(r=>{const s=document.createElement('script');s.src=u;s.async=true;s.onload=()=>r(!!window.jsQR);s.onerror=()=>{s.remove();r(false)};document.head.appendChild(s)});
+      if(ok)return true;
+    }
+    jsqrP=null;return false;
+  })();
+  return jsqrP;
+}
+document.addEventListener('click',e=>{const l=e.target.closest('[data-scan]');if(!l)return;scanCtx=l.dataset.scan;const i=$(l.htmlFor);if(i)i.value=''});
+for(const id of ['fileQR','fileGal'])$(id).addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  avisoQR('Leyendo el QR de la foto…',null,true);
+  let r;try{r=await leerQR(f)}catch(x){r={txt:null,d:{error:String(x&&x.message||x||'foto')}}}
+  procesarQR(r.txt,r.d);
+});
+function avisoQR(m,d,ok){
+  const det=d?' (detalle: '+Object.entries(d).filter(([,v])=>v!==''&&v!=null).map(([k,v])=>k+' '+v).join(', ')+')':'';
+  if($('sheet').classList.contains('open')&&$('fErr')){const e=$('fErr');e.style.color=ok?'var(--ink)':'';e.textContent=m;if(det)e.insertAdjacentHTML('beforeend',`<br><small class="sub">${esc(det)}</small>`);return}
+  render();$('aviso').insertAdjacentHTML('afterbegin',`<div class="${ok?'note':'warn'}">${esc(m)}${det?`<br><small>${esc(det)}</small>`:''}</div>`);scrollTo({top:0,behavior:'smooth'});
+}
+function cargarImg(f){return (window.createImageBitmap?createImageBitmap(f):Promise.reject()).catch(()=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error('no se pudo abrir la foto'));i.src=URL.createObjectURL(f)}))}
+function contraste(id){
+  const a=id.data,n=a.length/4,h=new Uint32Array(256);
+  for(let i=0;i<a.length;i+=4)h[(a[i]*77+a[i+1]*150+a[i+2]*29)>>8]++;
+  let lo=0,hi=255,s=0;while(lo<254&&(s+=h[lo])<n*.02)lo++;s=0;while(hi>lo+1&&(s+=h[hi])<n*.02)hi--;
+  if(hi-lo<16||(lo<8&&hi>247))return false;
+  const k=255/(hi-lo);
+  for(let i=0;i<a.length;i+=4){const g=Math.max(0,Math.min(255,(((a[i]*77+a[i+1]*150+a[i+2]*29)>>8)-lo)*k));a[i]=a[i+1]=a[i+2]=g}
+  return true;
+}
+async function leerQR(f){
+  const d={foto:'',tipo:f.type||'?',detector:'no',lector:'',intentos:0};
+  const img=await cargarImg(f);
+  const W=img.width||img.naturalWidth,H=img.height||img.naturalHeight;d.foto=W+'x'+H;
+  try{
+    if('BarcodeDetector' in window){
+      try{
+        const fm=BarcodeDetector.getSupportedFormats?await BarcodeDetector.getSupportedFormats():['qr_code'];
+        if(fm.includes('qr_code')){d.detector='sí';const r=await new BarcodeDetector({formats:['qr_code']}).detect(img);if(r&&r.length&&r[0].rawValue)return{txt:r[0].rawValue,d}}
+        else d.detector='sin QR';
+      }catch(x){d.detector='error'}
+    }
+    if(!await cargarJsQR()){d.lector='no cargó (¿sin cobertura?)';return{txt:null,d}}
+    d.lector='ok';
+    const zonas=[[0,0,1,1],[.15,.15,.7,.7],[.25,.25,.5,.5],[0,0,.6,.6],[.4,0,.6,.6],[0,.4,.6,.6],[.4,.4,.6,.6]];
+    const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true}),hecho=new Set(),t0=Date.now();
+    for(const[zx,zy,zw,zh]of zonas)for(const max of(zw===1?[1000,1600,700,2400]:[900,1400])){
+      if(Date.now()-t0>15000)return{txt:null,d};
+      const sw=W*zw,sh=H*zh,s=Math.min(1,max/Math.max(sw,sh)),w=Math.round(sw*s),h=Math.round(sh*s),key=[zx,zy,zw,w].join();
+      if(w<120||h<120||hecho.has(key))continue;hecho.add(key);
+      c.width=w;c.height=h;x.drawImage(img,W*zx,H*zy,sw,sh,0,0,w,h);
+      const id=x.getImageData(0,0,w,h);d.intentos++;
+      let r=window.jsQR(id.data,w,h,{inversionAttempts:'attemptBoth'});if(r&&r.data)return{txt:r.data,d};
+      if(contraste(id)){d.intentos++;r=window.jsQR(id.data,w,h,{inversionAttempts:'dontInvert'});if(r&&r.data)return{txt:r.data,d}}
+      await new Promise(z=>setTimeout(z,0));
+    }
+    return{txt:null,d};
+  }finally{try{img.close&&img.close()}catch(x){}}
+}
+function parseQR(t){
+  const p=String(t||'').replace(/^﻿/,'').trim().split('|').map(s=>s.trim());
+  if(p.length<7||p[0].toUpperCase()!=='LVG1'||!/^\d+$/.test(p[1])||!/^\d+$/.test(p[2]))return null;
+  const kg=parseFloat(String(p[4]).replace(',','.')),b=parseInt(p[5],10);
+  return{alb:p[1],cod:p[2],fecha:p[3],kg:kg>0?Math.round(kg*100)/100:0,bolsas:b>0?b:1,tienda:p[6].toUpperCase()};
+}
+function procesarQR(txt,d){
+  if(!txt)return avisoQR('No se ha podido leer el QR. Prueba otra foto: el QR en el centro, cerca (que ocupe media foto), recto, con luz y sin brillos. Si no, escribe los datos a mano.',d);
+  const q=parseQR(txt);
+  if(!q)return avisoQR('Este QR no es de un albarán de Lavaggio. Escribe los datos a mano.',{leido:String(txt).slice(0,60)});
+  const al=ALB.find(x=>+lbl(x)===+q.alb&&x.fecha===q.fecha)||ALB.find(x=>+lbl(x)===+q.alb&&x.fecha>=DESDE);
+  const c=al?cliAlb(al):CL.find(x=>x.k&&x.k===q.cod);
+  if(!c)return avisoQR('El código de cliente '+q.cod+' (albarán '+q.alb+') no está en la lista. Regístralo a mano y avisa a José Antonio.');
+  const abierto=$('sheet').classList.contains('open')&&fc&&$('fOk');
+  if(scanCtx==='form'&&abierto&&fc.n!==c.n){
+    qrPend=q;const e=$('fErr');e.textContent='Este albarán es de '+c.n+', no de '+fc.n+'. Comprueba que entregas el paquete correcto.';
+    e.insertAdjacentHTML('beforeend',`<br><button id="fOtro" style="margin-top:8px">Registrarlo en ${esc(c.n)}</button>`);
+    return;
+  }
+  if(!(scanCtx==='form'&&abierto)){render();abrir(c.n)}
+  aplicarQR(q);
+}
+function aplicarQR(q){
+  leerBolsas();
+  const k={sin:$('fSin')?.checked,rec:$('fRec')?.value,tr:$('fTR')?.value,mot:$('fMot')?.value,obs:$('fObs')?.value};
+  qrDup=Object.values(visitasHoy()).some(r=>!r.anulada&&(r.tickets||[]).includes(q.alb));
+  if(!qrs.some(x=>x.alb===q.alb))qrs.push(q);qrPend=null;
+  res=(res==='rec'||res==='er')?'er':'ent';
+  const mio=mios().find(x=>+lbl(x.a)===+q.alb);
+  if(mio){dec[mio.id]={v:'si'}}
+  else if(!bolsas.some(b=>b.t===q.alb)){const fila={kg:q.kg?String(q.kg).replace('.',','):'',t:q.alb};const v=bolsas.findIndex(b=>!b.kg&&!b.t);if(v>=0)bolsas[v]=fila;else bolsas.push(fila)}
+  preponer();pintarForm();
+  if(k.sin)$('fSin').checked=true;$('fRec').value=k.rec||'';$('fTR').value=k.tr||'';$('fMot').value=k.mot||'';$('fObs').value=k.obs||'';
+  if(fc.t==='kg'&&!q.kg&&!mio)$('fErr').textContent='El QR no trae kilos: escribe el peso a mano.';
+}
+
+// ---------- cola y escritura ----------
+function encolar(it){cola.push(it);lsSet('rutaCola',cola);render();subir()}
+let subiendo=false;
+async function subir(){
+  if(subiendo||!db)return;subiendo=true;
+  try{
+    while(cola.length){
+      // La visita y el estado de sus albaranes se guardan juntos: o todo o nada.
+      const it=cola[0],b=writeBatch(db);
+      b.set(doc(db,'rutaDias',it.fecha),{fecha:it.fecha,...it.patch},{merge:true});
+      for(const[k,v]of Object.entries(it.ent||{}))b.set(doc(db,'entregas',k),v,{merge:true});
+      await b.commit();
+      errDB='';cola.shift();lsSet('rutaCola',cola);render();
+    }
+  }catch(e){errDB=e?.code==='permission-denied'?'La base de datos no deja guardar. Tus registros siguen en el móvil: avisa a José Antonio.':''}
+  subiendo=false;render();
+}
+setInterval(subir,30000);addEventListener('online',subir);
+
+// ---------- terminar jornada ----------
+$('bFin').onclick=()=>{
+  const vs=visitasHoy(),pg=prog(hoy);
+  const falta=pg.filter(c=>!deCliente(vs,c.n).length).map(c=>c.n);
+  if(falta.length){window._faltaMarcada=true;render();
+    $('aviso').insertAdjacentHTML('afterbegin',`<div class="warn">No puedes terminar: faltan ${falta.length} cliente(s) por registrar (en rojo). Si no fuiste, ábrelo y marca «No pude ir» con el motivo.</div>`);
+    scrollTo({top:0,behavior:'smooth'});return}
+  const pe=porEntregar(),ob=pe.filter(obliga);
+  if(!albListo){render();scrollTo({top:0,behavior:'smooth'});return}
+  if(ob.length){window._faltaMarcada=true;render();
+    $('aviso').insertAdjacentHTML('afterbegin',`<div class="warn">No puedes terminar: ${ob.length>1?'quedan '+ob.length+' albaranes':'queda 1 albarán'} sin decir si se entregó: ${esc(ob.map(x=>lbl(x.a)+' ('+x.c.n+')').join(', '))}. Abre el cliente y márcalo.</div>`);
+    scrollTo({top:0,behavior:'smooth'});return}
+  const act=Object.values(vs).filter(r=>!r.anulada);
+  encolar({fecha:hoy,patch:{cierre:{hora:hm(new Date()),programados:pg.length,registrados:pg.length,visitas:act.length,kg:Math.round(act.reduce((s,r)=>s+(r.kg||0),0)*100)/100,sinTicket:act.filter(r=>r.sinTicket).length,albEntregados:act.reduce((s,r)=>s+(r.bolsas||[]).filter(b=>b.alb).length,0),albPendientes:pe.length,cobrosTPV:act.filter(r=>r.cobro&&esTPV(r)).length,importeTPV:Math.round(act.reduce((s,r)=>s+(r.cobro&&esTPV(r)?r.cobro.importe:0),0)*100)/100,cobrosEfectivo:act.filter(r=>r.cobro&&!esTPV(r)).length,importeEfectivo:Math.round(act.reduce((s,r)=>s+(r.cobro&&!esTPV(r)?r.cobro.importe:0),0)*100)/100,por:uid||''}}});
+  window._faltaMarcada=false;
+};
+
+// ---------- lista ----------
+document.addEventListener('click',e=>{const b=e.target.closest('.cl');if(b&&!b.closest('#histDia'))abrir(b.dataset.c)});
+$('bOtro').onclick=()=>{
+  const ops=[...CL.filter(c=>!c.recoge),...porEntregar().map(x=>x.c).filter((c,i,l)=>!CL.some(y=>y.n===c.n)&&l.findIndex(y=>y.n===c.n)===i)].map(c=>`<button class="cl" data-c="${esc(c.n)}"><span class="dot"></span><span><b>${esc(c.n)}</b><small>${esc(TIPO[c.t])}</small></span></button>`).join('');
+  $('form').innerHTML=`<button id="fX">← Volver</button><h1 style="font-size:28px;margin:14px 0">¿Qué cliente?</h1>${ops}`;
+  $('sheet').classList.add('open');$('sheet').scrollTop=0;
+};
+$('form').addEventListener('click',e=>{const b=e.target.closest('.cl');if(b){e.stopPropagation();abrir(b.dataset.c)}},true);
+
+// ---------- historial ----------
+$('tHoy').onclick=()=>{$('tHoy').classList.add('on');$('tHist').classList.remove('on');$('vHoy').classList.remove('hide');$('vHist').classList.add('hide');$('foot').classList.remove('hide')};
+$('tHist').onclick=async()=>{
+  $('tHist').classList.add('on');$('tHoy').classList.remove('on');$('vHist').classList.remove('hide');$('vHoy').classList.add('hide');$('foot').classList.add('hide');
+  if(!db){$('histLista').innerHTML='<p class="sub">Sin conexión con la base de datos.</p>';return}
+  try{
+    const s=await getDocs(query(collection(db,'rutaDias'),orderBy('fecha','desc'),limit(31)));
+    window._dias=s.docs.map(d=>d.data());
+    $('histDia').innerHTML='';
+    cargarPrev().then(pintarTPV);
+    $('histLista').innerHTML=s.empty?'<p class="sub">Aún no hay jornadas registradas.</p>':`<table class="hist stack"><thead><tr><th>Día</th><th>Programados</th><th class="num">Kg</th><th>Cierre</th></tr></thead><tbody>${window._dias.map((d,i)=>{
+      const pg=prog(d.fecha),vs=d.visitas||{},reg=pg.filter(c=>deCliente(vs,c.n).length).length,f=fromIso(d.fecha);
+      const kg=Object.values(vs).filter(r=>!r.anulada).reduce((a,r)=>a+(r.kg||0),0);
+      return `<tr><td><button data-h="${i}" style="min-height:40px">${DN[f.getDay()].slice(0,3)} ${f.getDate()} ${MES[f.getMonth()]}</button></td><td><span class="tag ${reg<pg.length?'r':'k'}">${reg} de ${pg.length}</span></td><td class="num">${esc(fmtKg(kg))}</td><td>${d.cierre?esc(d.cierre.hora):'<span class="tag r">Sin cerrar</span>'}</td></tr>`}).join('')}</tbody></table>`;
+  }catch(e){$('histLista').innerHTML='<p class="sub">No se pudo cargar el historial.</p>'}
+};
+$('histLista').addEventListener('click',e=>{
+  const b=e.target.closest('[data-h]');if(!b)return;const d=window._dias[+b.dataset.h],vs=d.visitas||{};
+  const pg=prog(d.fecha),filas=[];
+  for(const c of pg){const rs=deCliente(vs,c.n);if(!rs.length)filas.push(['—',c.n,'<span class="tag r">NO REGISTRADO</span>']);for(const r of rs)filas.push([esc(r.llegada||r.hora),esc(c.n),esc(resumen(r))+(r.sinTicket?' <span class="tag r">sin ticket</span>':'')+fotoBtn(r)])}
+  for(const r of Object.values(vs).filter(r=>!r.anulada&&!pg.some(c=>c.n===r.cliente)))filas.push([esc(r.llegada||r.hora),esc(r.cliente)+' <span class="tag">fuera de ruta</span>',esc(resumen(r))+fotoBtn(r)]);
+  $('histDia').innerHTML=`<h2>${esc(d.fecha.split('-').reverse().join('/'))}</h2><table class="hist stack"><thead><tr><th>Llegada</th><th>Cliente</th><th>Qué pasó</th></tr></thead><tbody>${filas.map(f=>`<tr><td>${f[0]}</td><td>${f[1]}</td><td>${f[2]}</td></tr>`).join('')}</tbody></table>`;
+  $('histDia').scrollIntoView({behavior:'smooth'});
+});
+
+// ---------- arranque ----------
+function suscribir(){
+  if(unsub)unsub();cargado=false;cargarPrev();
+  const t=setTimeout(()=>{if(!albListo){albTarde=true;render()}if(!cargado)$('estado').textContent='Sin cobertura: lo que registres se guarda en el móvil y se sube después.'},10000);
+  unsub=onSnapshot(doc(db,'rutaDias',hoy),{includeMetadataChanges:true},s=>{
+    const d=s.exists()?s.data():{};remote=d.visitas||{};cierre=d.cierre||null;
+    if(!s.metadata.fromCache){cargado=true;clearTimeout(t);$('estado').textContent='Conectado · todo se guarda al momento'}
+    render();
+  },e=>{clearTimeout(t);$('estado').textContent='Sin conexión con la base de datos.';errDB='No se pueden leer los registros. ('+e.code+')';render()});
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&iso(new Date())!==hoy&&uid){hoy=iso(new Date());window._faltaMarcada=false;suscribir()}});
+// El móvil entra una sola vez con la cuenta de reparto (la pone José Antonio) y se queda dentro.
+// Esa cuenta solo vale para esta página: las reglas de la base de datos (firestore.rules) no le dejan usar Lavaggio Professional.
+let auth=null,dentro=false;
+function verLogin(m,espera){
+  $('login').classList.toggle('hide',dentro);for(const k of['cuerpo','foot'])$(k).classList.toggle('hide',!dentro);if(dentro)return;
+  $('login').innerHTML='<div class="sub">Lavaggio · Ruta del canal profesional</div><h1 style="font-size:32px;margin:4px 0 14px">Ruta Lavaggio</h1>'+(espera?`<p class="sub">${esc(m)}</p>`:`<p>Este móvil todavía no está activado. Lo hace José Antonio, una sola vez.</p><form id="lgF"><label for="lgU">Cuenta</label><input id="lgU" type="email" autocomplete="username"><label for="lgP">Contraseña</label><input id="lgP" type="password" autocomplete="current-password"><div class="err">${esc(m||'')}</div><button class="pri" style="width:100%">Activar este móvil</button></form>`);
+}
+$('login').addEventListener('submit',e=>{e.preventDefault();const u=$('lgU').value.trim(),p=$('lgP').value;verLogin('Entrando…',true);
+  signInWithEmailAndPassword(auth,u,p).catch(x=>verLogin(/network/.test(x.code)?'Sin conexión. Prueba otra vez.':'Cuenta o contraseña incorrecta.'))});
+function entrar(n){dentro=true;uid=n;verLogin();render();suscribir();subir();subirFotos()}
+let unsubAlb=null;
+function oirAlb(){if(unsubAlb)unsubAlb();
+  unsubAlb=onSnapshot(query(collection(db,'albaranes'),where('fecha','>=',DESDE)),s=>{ALB=s.docs.map(d=>d.data());if(!s.metadata.fromCache||ALB.length)albListo=true;if(dentro)render()},e=>{errDB='No se pueden leer los albaranes. ('+e.code+')';if(dentro)render()});
+}
+function conectar(){
+  const mal=q=>e=>{errDB='No se puede leer '+q+'. ('+e.code+')';if(dentro)render();else verLogin(errDB,true)};
+  let ant='';
+  onSnapshot(doc(db,'config','ruta'),s=>{if(!s.exists()){errDB='Falta cargar la ruta: avisa a José Antonio.';if(dentro)render();return}
+    ponRuta(s.data());if(DESDE!==ant){ant=DESDE;oirAlb()}if(dentro)render()},mal('la ruta'));
+  onSnapshot(collection(db,'entregas'),s=>{ENT=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));if(dentro)render()},mal('las entregas'));
+}
+verLogin('Conectando…',true);
+(async()=>{
+  try{const g=await fotoDB('readonly',s=>s.getAll());fotos=[...g.filter(x=>!fotos.some(y=>y.id===x.id)),...fotos]}catch(e){}
+  const fb=initializeApp({apiKey:"AIzaSyCw1_1rgEBHaNwgc1xIHnnlKJpHda6_srU",authDomain:"lavaggio-apps.firebaseapp.com",projectId:"lavaggio-apps",storageBucket:"lavaggio-apps.firebasestorage.app",messagingSenderId:"435222609861",appId:"1:435222609861:web:71fd0dfb36e96a7516d5ac"});
+  auth=getAuth(fb);
+  db=initializeFirestore(fb,{localCache:persistentLocalCache()});
+  let una=false;
+  onAuthStateChanged(auth,async u=>{
+    if(!u||u.isAnonymous){if(!una)verLogin();return}
+    if(una)return;
+    try{const s=await getDoc(doc(db,'roles',u.uid)),r=s.exists()?s.data():{};if(r.rol!=='reparto'&&r.rol!=='tienda')return verLogin('Esta cuenta no tiene permiso para la ruta.');lsSet('rutaYo',{id:u.uid,n:r.n||'Reparto'});una=true;conectar();entrar(r.n||'Reparto')}
+    catch(e){const yo=lsGet('rutaYo');if(yo&&yo.id===u.uid&&e.code==='unavailable'){una=true;conectar();return entrar(yo.n)}verLogin('No se puede conectar. Comprueba internet y vuelve a abrir la app.',true)}
+  });
+})();
+cargarJsQR();
+}
+</script>
+</body>
+</html>

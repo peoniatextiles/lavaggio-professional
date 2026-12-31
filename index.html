@@ -72,7 +72,7 @@ input.kg{width:150px;text-align:right}
 <div id="md"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, runTransaction, collection, query, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -127,6 +127,38 @@ async function hashPin(pin) {
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 }
 
+// ---------- Reparto: qué ha pasado con cada albarán (lo apunta Carlos en ruta.html) ----------
+let ENT = {}, RUTA = null, DIAS = [], repOn = false;
+const HECHO = {ent:'Entregado', dir:'Lo llevó Dirección', tienda:'Recogido en tienda', nohay:'No hay que llevarlo'};
+const estAlb = a => { let x = a, n = 0; while (x && n++ < 9) { const s = ENT[did(x.num)]; if (s && HECHO[s.estado]) return s; x = x.corrigeNum != null ? ALB.find(y => y.num === x.corrigeNum) : null; } return ENT[did(a.num)] || null; };
+const enRuta = a => (((RUTA || {}).clientes) || []).find(c => c.cid && [].concat(c.cid).includes(a.cid)) || {};
+const sinEntregar = () => RUTA ? ALB.filter(a => !a.anul && a.fecha >= RUTA.desde && !enRuta(a).recoge && !(byId(a.cid) || {}).recoge && !HECHO[(estAlb(a) || {}).estado]).sort((x, y) => x.fecha.localeCompare(y.fecha) || x.num - y.num) : [];
+const fcorta = f => f ? f.split('-').reverse().slice(0, 2).join('/') : '';
+function oirReparto() {
+  if (repOn) return; repOn = true;
+  const ver = () => { if (st.v === 'reparto' || st.v === 'hist' || st.v === 'ticket') render(); }, mal = x => console.error(x);
+  onSnapshot(doc(db, 'config', 'ruta'), s => { RUTA = s.exists() ? s.data() : null; ver(); }, mal);
+  onSnapshot(collection(db, 'entregas'), s => { ENT = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); ver(); }, mal);
+  onSnapshot(query(collection(db, 'rutaDias'), orderBy('fecha', 'desc'), limit(14)), s => { DIAS = s.docs.map(d => d.data()); ver(); }, mal);
+}
+const repTxt = a => { if (!RUTA || a.anul || a.fecha < RUTA.desde) return ''; const s = estAlb(a); return s && HECHO[s.estado] ? HECHO[s.estado] + ' ' + fcorta(s.fecha) + ' ' + (s.hora || '') : s && s.estado === 'no' ? 'No entregado ' + fcorta(s.fecha) + ': ' + s.motivo : 'Sin entregar'; };
+function vistaReparto() {
+  if (!RUTA) return '<h1>Reparto</h1><p class="mut">La conexión con el reparto todavía no está activada.</p>';
+  const hoy = new Date().toLocaleDateString('sv-SE'), ls = sinEntregar(), av = [];
+  DIAS.filter(d => d.fecha >= RUTA.desde).forEach(d => { const vs = Object.values(d.visitas || {}).filter(v => !v.anulada);
+    if (!d.cierre && d.fecha < hoy) av.push('<b>' + fcorta(d.fecha) + '</b> · Carlos no terminó la jornada');
+    vs.forEach(v => { if (v.sinTicket) av.push('<b>' + fcorta(d.fecha) + '</b> · ' + e(v.cliente) + ': entregó algo <b>sin ticket</b>'); (v.ticketsRaros || []).forEach(t => av.push('<b>' + fcorta(d.fecha) + '</b> · ' + e(v.cliente) + ': apuntó el ticket <b>' + e(t.t) + '</b>, que ' + e(t.q))); }); });
+  ALB.filter(a => a.anul && !a.corrPor && (ENT[did(a.num)] || {}).estado === 'ent').forEach(a => av.push('Albarán <b>' + e(lbl(a)) + '</b> (' + e(a.cn) + '): está anulado, pero Carlos lo entregó'));
+  return '<h1>Reparto</h1><a class="pri btnlink" href="ruta.html">Ver la ruta de Carlos, el historial y los cobros</a><div class="card"><h2>' + (ls.length ? ls.length + ' sin entregar' : 'Todo entregado') + '</h2>' + (ls.length ? '<p class="mut">Si lo llevaste tú o lo recogieron en la tienda, márcalo y deja de salirle a Carlos.</p><table><tr><th>N.º</th><th>Cliente</th><th></th></tr>' + ls.map(a => { const s = estAlb(a), n = Math.round((new Date(hoy) - new Date(a.fecha)) / 864e5);
+      return '<tr><td>' + e(lbl(a)) + '</td><td><b>' + e(a.cn) + '</b><br><small class="mut">' + e(a.fechaTxt) + (n > 0 ? ' · hace ' + n + (n > 1 ? ' días' : ' día') : ' · hoy') + (enRuta(a).otro ? ' · no lo lleva Carlos' : '') + '</small>' + (s && s.estado === 'no' ? '<br><small>' + fcorta(s.fecha) + ': ' + e(s.motivo) + '</small>' : '') + '</td><td class="n"><button class="sec" style="min-height:44px" data-rep="' + a.num + '">Marcar</button></td></tr>'; }).join('') + '</table>' : '') + '</div>'
+    + (av.length ? '<div class="card"><h2>Para revisar (últimos días)</h2>' + av.map(x => '<div>' + x + '</div>').join('') + '</div>' : '');
+}
+function marcarRep(n) {
+  const a = ALB.find(x => x.num === n); if (!a || !st.user.dir) return;
+  modal('<h2>Albarán ' + e(lbl(a)) + ' · ' + e(a.cn) + '</h2><p>¿Qué ha pasado con él?</p>' + [['dir', 'Lo he llevado yo'], ['tienda', 'Lo recogieron en la tienda'], ['nohay', 'No hay que llevarlo']].map(([k, t]) => '<button class="sec" data-repk="' + k + '">' + t + '</button>').join('') + '<button class="pri" data-a="nomod">Cancelar</button>');
+  md.querySelectorAll('[data-repk]').forEach(b => { b.onclick = async () => { const h = new Date(); try { await setDoc(doc(db, 'entregas', did(n)), {estado:b.dataset.repk, motivo:'', fecha:h.toLocaleDateString('sv-SE'), hora:h.toTimeString().slice(0, 5), por:st.user.n}, {merge:true}); modal(''); } catch (x) { alertBox('No se ha podido marcar. (' + (x.code || x.message) + ')'); } }; });
+}
+
 let CAT = null, USERS = [], ALB = [], HIST = null, HDIA = null;
 let st = {hab:'', v:'login', user:null, selU:null, pin:'', rama:'H', cli:null, conc:null, paq:[], vars:[], cnt:{}, kgTxt:'', msg:'', ver:null, mes:new Date().toISOString().slice(0,7), busy:false};
 const byId = id => CAT.clientes.find(c => c.id === id);
@@ -152,11 +184,25 @@ async function arrancar() {
       ALB = s.docs.map(d => d.data());
       if (st.v === 'hist' || st.v === 'ticket' || st.v === 'ind') render();
     }, err => console.error(err));
+    oirReparto();
     render();
   } catch (x) { console.error(x); fail('No se puede conectar con la base de datos. Comprueba internet. (' + (x.code || x.message) + ')'); }
 }
-onAuthStateChanged(auth, us => { if (us) arrancar(); });
-signInAnonymously(auth).catch(x => fail('No se puede iniciar la sesión de la app. (' + (x.code || x.message) + ')'));
+// Cada tablet u ordenador entra una sola vez con la cuenta de la tienda y se queda dentro; después, el PIN de siempre.
+// La cuenta de reparto (el móvil de Carlos) no pasa de aquí: además del aviso, las reglas de Firestore le niegan los datos.
+function activar(m) {
+  app.innerHTML = '<h1>Activar este dispositivo</h1><p class="mut">Lo hace Dirección, una sola vez en cada tablet u ordenador.</p><form id="actF" class="card"><label for="acU">Cuenta</label><input id="acU" class="kg" style="width:100%;text-align:left" type="email" autocomplete="username"><label for="acP">Contraseña</label><input id="acP" class="kg" style="width:100%;text-align:left" type="password" autocomplete="current-password">' + (m ? '<div class="err">' + e(m) + '</div>' : '') + '<button class="pri">Activar</button></form>';
+  document.getElementById('actF').onsubmit = ev => { ev.preventDefault(); const g = id => document.getElementById(id).value;
+    signInWithEmailAndPassword(auth, g('acU').trim(), g('acP')).catch(x => activar(/network/.test(x.code) ? 'Sin conexión. Prueba otra vez.' : 'Cuenta o contraseña incorrecta.')); };
+}
+onAuthStateChanged(auth, async us => {
+  if (!us || us.isAnonymous) return activar();
+  try {
+    const s = await getDoc(doc(db, 'roles', us.uid));
+    if (s.exists() && s.data().rol === 'tienda') return arrancar();
+    app.innerHTML = '<div class="card"><h1>Aquí no puedes entrar</h1><p>Esta es la app de la tienda. Este móvil es el del reparto.</p><a class="pri btnlink" href="ruta.html">Ir a mi ruta</a></div>';
+  } catch (x) { fail('No se puede iniciar la sesión de la app. (' + (x.code || x.message) + ')'); }
+});
 
 const ICO = {
 camisa:'<path d="M18 8 L24 4 L30 10 L36 4 L42 8 L54 16 L48 26 L44 23 L44 56 L16 56 L16 23 L12 26 L6 16 Z"/><path d="M24 4 L27 14 L30 10 L33 14 L36 4"/><path d="M30 14 L30 56"/>',
@@ -232,7 +278,7 @@ function resumen(x) {
 }
 function head() {
   if (!st.user) { hd.innerHTML = '<div class="brand"><img src="logo.png" alt="Lavaggio"><span>PROFESSIONAL</span></div>'; return; }
-  hd.innerHTML = '<div class="brand"><img src="logo.png" alt="Lavaggio"><span>PROFESSIONAL</span></div>' + '<span>' + e(st.user.n) + '</span><button data-a="clientes">Nuevo</button><button data-a="hist">Albaranes</button>' + (st.user.dir ? '<button data-a="ind">Indicadores</button><button data-a="precios">Precios</button><button data-a="usuarios">Usuarios</button>' : '') + '<button data-a="salir">Salir</button>';
+  hd.innerHTML = '<div class="brand"><img src="logo.png" alt="Lavaggio"><span>PROFESSIONAL</span></div>' + '<span>' + e(st.user.n) + '</span><button data-a="clientes">Nuevo</button><button data-a="hist">Albaranes</button>' + (st.user.dir ? '<button data-a="reparto">Reparto</button><button data-a="ind">Indicadores</button><button data-a="precios">Precios</button><button data-a="usuarios">Usuarios</button>' : '') + '<button data-a="salir">Salir</button>';
 }
 function modal(h) { md.innerHTML = h ? '<div class="modal" role="dialog" aria-modal="true"><div class="card">' + h + '</div></div>' : ''; }
 const lockSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
@@ -295,7 +341,7 @@ function render() {
     const porCli = {}; ls.filter(a => !a.anul).forEach(a => { porCli[a.cid] = porCli[a.cid] || {cn:a.cn, n:0, t:0, kg:0, pz:0}; porCli[a.cid].n++; porCli[a.cid].t += a.R.tot; porCli[a.cid].kg += a.R.kg || 0; porCli[a.cid].pz += pzas(a); });
     h = '<h1>Albaranes</h1><div class="row"><label for="mes">Mes</label><select id="mes" class="kg">' + meses.map(m => '<option ' + (m === st.mes ? 'selected' : '') + '>' + e(m) + '</option>').join('') + '</select></div>';
     if (st.user.dir && Object.keys(porCli).length) h += '<div class="card"><h2>Resumen del mes por cliente</h2><p class="mut">Pulsa un cliente para ver e imprimir su resumen.</p><table><tr><th>Cliente</th><th class="n">Albaranes</th><th class="n">Kilos</th><th class="n">Piezas</th><th class="n">Total</th></tr>' + Object.entries(porCli).sort((a, b) => b[1].t - a[1].t).map(([k, v]) => '<tr><td><button class="sec" style="min-height:44px;text-align:left" data-rc="' + e(k) + '">' + e(v.cn) + '</button></td><td class="n">' + v.n + '</td><td class="n">' + (v.kg ? eur(v.kg) : '') + '</td><td class="n">' + (v.pz || '') + '</td><td class="n">' + eur(v.t) + ' €</td></tr>').join('') + '</table></div>';
-    h += ls.length ? '<div class="card"><table><tr><th>N.º</th><th>Fecha</th><th>Cliente</th><th class="n">Total</th><th></th></tr>' + ls.map(a => '<tr class="' + (a.anul ? 'anul' : '') + '"><td>' + lbl(a) + '</td><td>' + e(a.fechaTxt) + '</td><td>' + e(a.cn) + '<br><small class="mut">' + e(a.u) + '</small>' + (a.anul ? '<br><small>Anulado: ' + e(a.anul) + '</small>' : '') + (a.corrige ? '<br><small class="mut">Corrige el ' + e(a.corrige) + ': ' + e(a.corrMot) + '</small>' : '') + (a.fechaPor ? '<br><small class="mut">Fecha cambiada por ' + e(a.fechaPor) + '</small>' : '') + '</td><td class="n">' + eur(a.R.tot) + ' €</td><td class="n acc"><button class="sec" style="min-height:44px" data-ver="' + a.num + '">Ver</button>' + (st.user.dir && !a.anul ? ' <button class="sec" style="min-height:44px" data-fch="' + a.num + '">Fecha</button> ' + (puedeCorr(a) ? '<button class="sec" style="min-height:44px" data-corr="' + a.num + '">Corregir</button> ' : '') + '<button class="sec" style="min-height:44px" data-anu="' + a.num + '">Anular</button>' : '') + '</td></tr>').join('') + '</table></div>' : '<p class="mut">No hay albaranes en este mes.</p>';
+    h += ls.length ? '<div class="card"><table><tr><th>N.º</th><th>Fecha</th><th>Cliente</th><th class="n">Total</th><th></th></tr>' + ls.map(a => '<tr class="' + (a.anul ? 'anul' : '') + '"><td>' + lbl(a) + '</td><td>' + e(a.fechaTxt) + '</td><td>' + e(a.cn) + '<br><small class="mut">' + e(a.u) + '</small>' + (a.anul ? '<br><small>Anulado: ' + e(a.anul) + '</small>' : '') + (a.corrige ? '<br><small class="mut">Corrige el ' + e(a.corrige) + ': ' + e(a.corrMot) + '</small>' : '') + (a.fechaPor ? '<br><small class="mut">Fecha cambiada por ' + e(a.fechaPor) + '</small>' : '') + (repTxt(a) ? '<br><small class="mut">Reparto: ' + e(repTxt(a)) + '</small>' : '') + '</td><td class="n">' + eur(a.R.tot) + ' €</td><td class="n acc"><button class="sec" style="min-height:44px" data-ver="' + a.num + '">Ver</button>' + (st.user.dir && !a.anul ? ' <button class="sec" style="min-height:44px" data-fch="' + a.num + '">Fecha</button> ' + (puedeCorr(a) ? '<button class="sec" style="min-height:44px" data-corr="' + a.num + '">Corregir</button> ' : '') + '<button class="sec" style="min-height:44px" data-anu="' + a.num + '">Anular</button>' : '') + '</td></tr>').join('') + '</table></div>' : '<p class="mut">No hay albaranes en este mes.</p>';
   }
   if (st.v === 'ind' && st.user.dir) {
     const H = (HIST && HIST.datos) || {}, hasta = (HIST && HIST.hasta) || '0000-00', D = {}, nm = {};
@@ -366,6 +412,7 @@ function render() {
       + '<div class="card" style="padding:0;overflow:auto">' + resumenCli(st.rc, st.mes) + '</div>'
       + '<div class="row noprint"><button class="pri" data-a="printrep" style="flex:1">Imprimir o guardar en PDF</button></div><p class="mut noprint">Para el PDF: en "Destino" elige "Guardar como PDF".</p>';
   }
+  if (st.v === 'reparto' && st.user.dir) h = vistaReparto();
   if (st.v === 'precios') {
     h = '<h1>Precios</h1><p class="mut">Solo Dirección. Próximamente se podrán cambiar aquí, con fecha "vale desde".</p><div class="card"><h2>Escalas de salud (por recogida y centro)</h2><table><tr><th>Escala</th><th>Tramos</th></tr>' + Object.values(CAT.escalas).map(x => '<tr><td>' + e(x.t) + '</td><td>' + x.e.map((t, i) => (i === x.e.length - 1 ? 'resto' : 'hasta ' + t.h) + ': ' + eur(t.p) + ' €').join(' · ') + '</td></tr>').join('') + '</table></div><div class="card"><h2>Clientes</h2><table><tr><th>Cliente</th><th>Tarifa</th><th>Reparto</th></tr>' + CAT.clientes.map(x => '<tr><td>' + e(x.n) + '</td><td>' + (x.pend ? 'Pendiente' : e(resumen(x))) + '</td><td>' + (x.rep === 'exento' ? 'No paga' : x.rep === 'siempre' ? 'Siempre' : 'Si &lt; ' + CAT.min35 + ' €') + (x.min ? ' · mín. ' + x.min + ' kg' : '') + '</td></tr>').join('') + '</table><p class="mut">Cargo de reparto: ' + eur(CAT.reparto) + ' € (provisional).</p></div>';
   }
@@ -447,6 +494,7 @@ document.addEventListener('click', async ev => {
   if (d.m) { st.cnt[d.m] = Math.max(0, (st.cnt[d.m] || 0) - 1); return render(); }
   if (d.q) { cantManual(d.q); return; }
   if (d.corr) { abrirCorr(+d.corr); return; }
+  if (d.rep) { marcarRep(+d.rep); return; }
   if (d.fch) { cambiarFecha(+d.fch); return; }
   if (d.ver) { st.ver = +d.ver; st.v = 'ticket'; return render(); }
   if (d.rc) { st.rc = d.rc; st.v = 'resumen'; return render(); }
@@ -469,7 +517,7 @@ document.addEventListener('click', async ev => {
   const a = d.a; if (!a) return;
   if (a === 'nomod') return modal('');
   if (a === 'salir') { st = {...st, v:'login', user:null, selU:null, pin:'', cli:null, corr:null, paq:[], vars:[], cnt:{}, msg:''}; return render(); }
-  if (['clientes', 'hist', 'precios', 'usuarios', 'ind'].includes(a)) return salirConfirm(() => { st.v = a; });
+  if (['clientes', 'hist', 'precios', 'usuarios', 'ind', 'reparto'].includes(a)) return salirConfirm(() => { st.v = a; });
   if (a === 'otros') { const k = document.getElementById('kg'); if (k) st.kgTxt = k.value; st.otros = true; return render(); }
   if (a === 'habadd') { const i = document.getElementById('habin'), v = i ? i.value.trim().replace(/[|]/g, '') : ''; if (!v) { if (i) i.focus(); return; } st.hab = v; return render(); }
   if (a === 'cancel') { const k = st.corr; limpia(); st.v = k ? 'hist' : 'clientes'; return render(); }

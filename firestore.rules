@@ -1,0 +1,33 @@
+rules_version = '2';
+// PROPUESTA para la conexión con el reparto. Antes de publicarla hay que juntarla con las reglas que ya tenga el
+// proyecto en la consola de Firebase: aquí solo están las colecciones de Lavaggio Professional y de la ruta.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function rol() { return get(/databases/$(db)/documents/roles/$(request.auth.uid)).data.rol; }
+    function tienda() { return request.auth != null && rol() == 'tienda'; }
+    function reparto() { return request.auth != null && rol() == 'reparto'; }
+
+    match /roles/{u} { allow get: if request.auth != null && request.auth.uid == u; }
+
+    // Lavaggio Professional: solo las cuentas de tienda. El reparto puede ver los albaranes, nunca cambiarlos.
+    match /albaranes/{a} {
+      allow read: if tienda() || reparto();
+      allow create, update: if tienda();
+    }
+    match /contadores/{c} { allow read, write: if tienda(); }
+    match /config/{c} {
+      allow read, write: if tienda();
+      allow get: if c == 'ruta' && reparto();
+    }
+
+    // Ruta
+    match /entregas/{a} {
+      allow read: if tienda() || reparto();
+      allow write: if tienda();
+      allow create: if reparto() && request.resource.data.estado in ['ent', 'no', 'pend'];
+      allow update: if reparto() && resource.data.estado in ['ent', 'no', 'pend'] && request.resource.data.estado in ['ent', 'no', 'pend'];
+    }
+    match /rutaDias/{d} { allow read, create, update: if tienda() || reparto(); }
+    match /rutaFotos/{f} { allow read, create, update: if tienda() || reparto(); }
+  }
+}
