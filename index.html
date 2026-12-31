@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F2EADB">
-<meta name="build" content="20261230231627">
+<meta name="build" content="20261231110744">
 <title>Lavaggio Professional</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -53,7 +53,7 @@ input.kg{width:150px;text-align:right}
 .tk{width:302px;margin:0 auto;background:#fff;color:#000;padding:16px 14px;font-size:13px;display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 12px rgba(0,0,0,.15)}
 .tk .s{border-top:1px dashed #000;padding-top:8px}
 .tk .r{display:flex;justify-content:space-between;gap:6px}
-.avserv{background:#FFF4D6;border:2px solid #D9A32F}.avserv .ico{color:#7A5A00}
+.avserv{background:#FFC93C;border:3px solid #8A4B00;color:#1F2A29}.avserv .ico{color:#1F2A29}.avserv b{font-size:26px;line-height:1.2}
 .anul{text-decoration:line-through;opacity:.6}
 .btnlink{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;text-decoration:none;font-weight:600}
 .ikg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ik{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
@@ -283,7 +283,7 @@ function render() {
   }
   if (st.v === 'repaso') {
     const R = calc(c, st.paq, st.cnt, st.vars);
-    h = avisoCorr() + '<p class="mut">Comprueba que todo está bien antes de guardar.</p><div class="card" style="border:3px solid var(--nav)"><div class="mut">Cliente</div><h1 style="font-size:36px">' + e(c.n) + '</h1></div>' + avisoServ(c, R) + lineas(R) + totales(R) + (st.corr ? '<div class="card">' + (R.plana ? '' : '<div class="tot"><span>Antes ' + eur(st.corr.a.R.tot) + ' €</span><span>Ahora ' + eur(R.tot) + ' €</span></div>') + '<label for="cmot">¿Por qué lo corriges?</label><input id="cmot" class="kg" style="width:100%;text-align:left" maxlength="120" autocomplete="off" placeholder="Por ejemplo: faltaba el peso" value="' + e(st.corr.mot) + '"></div>' : '') + '<div class="row"><button class="sec" data-a="volver" style="flex:1">Volver y corregir</button><button class="pri" data-a="guardar" style="flex:1" ' + (st.busy ? 'disabled' : '') + '>' + (st.busy ? 'Guardando…' : st.corr ? 'Guardar corrección' : 'Confirmar y guardar') + '</button></div>' + (st.msg ? '<div class="err">' + e(st.msg) + '</div>' : '');
+    h = avisoCorr() + '<p class="mut">Comprueba que todo está bien antes de guardar.</p><div class="card" style="border:3px solid var(--nav)"><div class="mut">Cliente</div><h1 style="font-size:36px">' + e(c.n) + '</h1></div>' + lineas(R) + totales(R) + (st.corr ? '<div class="card">' + (R.plana ? '' : '<div class="tot"><span>Antes ' + eur(st.corr.a.R.tot) + ' €</span><span>Ahora ' + eur(R.tot) + ' €</span></div>') + '<label for="cmot">¿Por qué lo corriges?</label><input id="cmot" class="kg" style="width:100%;text-align:left" maxlength="120" autocomplete="off" placeholder="Por ejemplo: faltaba el peso" value="' + e(st.corr.mot) + '"></div>' : '') + avisoServ(c, R) + '<div class="row"><button class="sec" data-a="volver" style="flex:1">Volver y corregir</button><button class="pri" data-a="guardar" style="flex:1" ' + (st.busy ? 'disabled' : '') + '>' + (st.busy ? 'Guardando…' : st.corr ? 'Guardar corrección' : 'Confirmar y guardar') + '</button></div>' + (st.msg ? '<div class="err">' + e(st.msg) + '</div>' : '');
   }
   if (st.v === 'ticket') {
     const a = ALB.find(x => x.num === st.ver);
@@ -510,7 +510,7 @@ function addVarios() {
     st.vars.push({t, n:+n, p:parseFloat(p.replace(',', '.'))}); modal(''); render(); };
   g('okv').onclick = ok; ['vt', 'vn', 'vp'].forEach(id => { g(id).onkeydown = ev => { if (ev.key === 'Enter') ok(); }; }); g('vt').focus();
 }
-// En el repaso: avisar si hay mantelería y ninguna servilleta, o al revés. No bloquea ni pide nada.
+// En el repaso, justo encima de los botones: avisar si hay mantelería y ninguna servilleta, o al revés. No bloquea ni pide nada.
 // Solo a clientes que ya han traído las dos cosas (por kilos o por piezas), según sus albaranes no anulados.
 function avisoServ(c, R) {
   const M = /mantel/i, S = /servillet/i, hay = (L, r) => L.some(l => r.test(l.t)), m = hay(R.L, M), s = hay(R.L, S);
@@ -518,7 +518,7 @@ function avisoServ(c, R) {
   const ant = ALB.filter(a => a.cid === c.id && !a.anul).map(a => (a.R || {}).L || []), falta = m ? S : M;
   if (!ant.some(L => hay(L, falta))) return '';
   const t = m ? ['Servilletas', '¿Y las servilletas?', 'Este albarán lleva manteles, pero no servilletas.'] : ['Mantelería', '¿Y los manteles?', 'Este albarán lleva servilletas, pero no manteles.'];
-  return '<div class="card avserv"><div class="row" style="flex-wrap:nowrap">' + icoSvg(t[0], 46) + '<div><b style="font-size:20px">' + t[1] + '</b><br>' + t[2] + ' Si falta algo o una bolsa está mal puesta, vuelve y corrígelo. Si no, sigue normal.</div></div></div>';
+  return '<div class="card avserv"><div class="row" style="flex-wrap:nowrap">' + icoSvg(t[0], 46) + '<div><b>' + t[1] + '</b><br>' + t[2] + ' Si no es así, pulsa «Volver y corregir».</div></div></div>';
 }
 // Antes del repaso: avisar si falta el peso (o si no se ha puesto nada)
 function repasar() {
