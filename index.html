@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F2EADB">
-<meta name="build" content="20270101174221">
+<meta name="build" content="20270101175829">
 <title>Lavaggio Professional</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -284,6 +284,8 @@ function calc(c, paq, cnt, vars) {
   const tot = r2(sub + rep), base = r2(tot / 1.21);
   return {L, kg:r2(kg), np:paq.length, tot, base, iva:r2(tot - base), av:c.plana ? 'Tarifa plana: este albarán no lleva importe.' : av, rep, plana:!!c.plana, hab};
 }
+// La base de datos devuelve las prendas en un orden al azar: sin orden fijado en el cliente, siempre el alfabético.
+function alfa(o) { return Object.keys(o || {}).sort((a, b) => a.localeCompare(b, 'es')); }
 function resumen(x) {
   if (x.plana) return 'Tarifa plana · sin precios';
   const k = Object.keys(x.kg || {}), p = Object.keys(x.pr || {});
@@ -312,7 +314,7 @@ function render() {
     h = '<h1>¿Para qué cliente es el albarán?</h1><div class="tabs"><button class="' + (st.rama === 'H' ? 'pri' : 'sec') + '" data-r="H">' + icoK('rest', 20) + ' Hostelería</button><button class="' + (st.rama === 'S' ? 'pri' : 'sec') + '" data-r="S">' + icoK('salud', 20) + ' Salud y estética</button></div><div class="grid">' + ls.map(x => '<button class="cli cli2" data-c="' + e(x.id) + '" ' + (x.pend ? 'disabled' : '') + '><span class="ci">' + icoK(tipoCli(x), 26) + '</span><span class="ct2"><b>' + e(x.n) + '</b><small>' + (x.pend ? 'Precios pendientes' : e(usoCli(x))) + '</small></span></button>').join('') + '</div>';
   }
   if (st.v === 'alb') {
-    const R = calc(c, st.paq, st.cnt, st.vars), kc = Object.keys(c.kg || {}), pc = (c.orden || Object.keys(c.pr || {})).filter(k => (c.pr || {})[k] != null);
+    const R = calc(c, st.paq, st.cnt, st.vars), kc = alfa(c.kg), pc = (c.orden || alfa(c.pr)).filter(k => (c.pr || {})[k] != null);
     h = avisoCorr() + '<div class="card"><div class="row"><div style="flex:1"><h1>' + e(c.n) + '</h1><div class="mut">' + e(c.r || '') + '</div><span class="rtag"><i></i>' + (c.rama === 'H' ? 'Hostelería' : 'Salud y estética') + '</span></div><button class="sec" data-a="cancel">Cancelar</button></div><div class="lock">' + lockSvg + 'Precios fijos de la tarifa de este cliente. Aquí no se pueden cambiar.</div></div>';
     if (kc.length) { const nk = k => k.replace(/ \(kg\)$/, '').trim(), desde = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10), usos = {};
       ALB.filter(a => a.cid === c.id && !a.anul && a.fecha >= desde).forEach(a => ((a.R || {}).L || []).forEach(l => { const m = /^Paq\. \d+ · (.*)$/.exec(l.t); if (m) usos[nk(m[1])] = (usos[nk(m[1])] || 0) + 1; }));
