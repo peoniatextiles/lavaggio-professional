@@ -72,7 +72,7 @@ input.kg{width:150px;text-align:right}
 <div id="md"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, signInAnonymously, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, runTransaction, collection, query, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -135,7 +135,7 @@ const enRuta = a => (((RUTA || {}).clientes) || []).find(c => c.cid && [].concat
 const sinEntregar = () => RUTA ? ALB.filter(a => !a.anul && a.fecha >= RUTA.desde && !enRuta(a).recoge && !(byId(a.cid) || {}).recoge && !HECHO[(estAlb(a) || {}).estado]).sort((x, y) => x.fecha.localeCompare(y.fecha) || x.num - y.num) : [];
 const fcorta = f => f ? f.split('-').reverse().slice(0, 2).join('/') : '';
 function oirReparto() {
-  if (repOn) return; repOn = true;
+  if (repOn || auth.currentUser.isAnonymous) return; repOn = true;
   const ver = () => { if (st.v === 'reparto' || st.v === 'hist' || st.v === 'ticket') render(); }, mal = x => console.error(x);
   onSnapshot(doc(db, 'config', 'ruta'), s => { RUTA = s.exists() ? s.data() : null; ver(); }, mal);
   onSnapshot(collection(db, 'entregas'), s => { ENT = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); ver(); }, mal);
@@ -143,7 +143,8 @@ function oirReparto() {
 }
 const repTxt = a => { if (!RUTA || a.anul || a.fecha < RUTA.desde) return ''; const s = estAlb(a); return s && HECHO[s.estado] ? HECHO[s.estado] + ' ' + fcorta(s.fecha) + ' ' + (s.hora || '') : s && s.estado === 'no' ? 'No entregado ' + fcorta(s.fecha) + ': ' + s.motivo : 'Sin entregar'; };
 function vistaReparto() {
-  if (!RUTA) return '<h1>Reparto</h1><p class="mut">La conexión con el reparto todavía no está activada.</p>';
+  if (auth.currentUser.isAnonymous) return '<h1>Reparto</h1><div class="card"><p>Para ver el reparto hay que activar este aparato con la cuenta de la tienda. Es una sola vez.</p><button class="pri" data-a="activar">Activar este aparato</button></div>';
+  if (!RUTA || location.hash === '#cargar') return '<h1>Reparto</h1><div class="card"><h2>Cargar datos de la ruta</h2><p class="mut">Elige el archivo que te ha preparado Claude. Se puede repetir: no duplica nada.</p><input type="file" id="rutaF" accept=".json,application/json"><div id="rutaM"></div></div>';
   const hoy = new Date().toLocaleDateString('sv-SE'), ls = sinEntregar(), av = [];
   DIAS.filter(d => d.fecha >= RUTA.desde).forEach(d => { const vs = Object.values(d.visitas || {}).filter(v => !v.anulada);
     if (!d.cierre && d.fecha < hoy) av.push('<b>' + fcorta(d.fecha) + '</b> · Carlos no terminó la jornada');
@@ -152,6 +153,18 @@ function vistaReparto() {
   return '<h1>Reparto</h1><a class="pri btnlink" href="ruta.html">Ver la ruta de Carlos, el historial y los cobros</a><div class="card"><h2>' + (ls.length ? ls.length + ' sin entregar' : 'Todo entregado') + '</h2>' + (ls.length ? '<p class="mut">Si lo llevaste tú o lo recogieron en la tienda, márcalo y deja de salirle a Carlos.</p><table><tr><th>N.º</th><th>Cliente</th><th></th></tr>' + ls.map(a => { const s = estAlb(a), n = Math.round((new Date(hoy) - new Date(a.fecha)) / 864e5);
       return '<tr><td>' + e(lbl(a)) + '</td><td><b>' + e(a.cn) + '</b><br><small class="mut">' + e(a.fechaTxt) + (n > 0 ? ' · hace ' + n + (n > 1 ? ' días' : ' día') : ' · hoy') + (enRuta(a).otro ? ' · no lo lleva Carlos' : '') + '</small>' + (s && s.estado === 'no' ? '<br><small>' + fcorta(s.fecha) + ': ' + e(s.motivo) + '</small>' : '') + '</td><td class="n"><button class="sec" style="min-height:44px" data-rep="' + a.num + '">Marcar</button></td></tr>'; }).join('') + '</table>' : '') + '</div>'
     + (av.length ? '<div class="card"><h2>Para revisar (últimos días)</h2>' + av.map(x => '<div>' + x + '</div>').join('') + '</div>' : '');
+}
+// Archivo {ruta, dias:{fecha:doc}, fotos:{id:{fecha,jpg}}, entregas:{id:doc}}. Lo de «ruta» va lo último: hasta entonces la conexión no se da por activada.
+async function cargarRuta(f) {
+  const m = (t, c) => { const x = document.getElementById('rutaM'); if (x) x.innerHTML = '<div class="' + (c || 'lock') + '">' + e(t) + '</div>'; };
+  if (!f || !st.user.dir) return;
+  try {
+    const d = JSON.parse(await f.text()); if (!d.ruta || !Array.isArray(d.ruta.clientes) || !/^\d{4}-\d\d-\d\d$/.test(d.ruta.desde)) throw new Error('no es un archivo de ruta');
+    const L = [...Object.entries(d.dias || {}).map(([k, v]) => ['rutaDias', k, v]), ...Object.entries(d.fotos || {}).map(([k, v]) => ['rutaFotos', k, v]), ...Object.entries(d.entregas || {}).map(([k, v]) => ['entregas', k, v])];
+    for (let i = 0; i < L.length; i++) { m('Cargando ' + (i + 1) + ' de ' + L.length + '… No cierres.'); await setDoc(doc(db, L[i][0], L[i][1]), L[i][2], {merge:true}); }
+    await setDoc(doc(db, 'config', 'ruta'), d.ruta); if (location.hash) history.replaceState(null, '', location.pathname);
+    modal('<div class="ok">' + e('Listo: ' + Object.keys(d.dias || {}).length + ' días, ' + Object.keys(d.fotos || {}).length + ' fotos y ' + d.ruta.clientes.length + ' clientes cargados.') + '</div><button class="pri" data-a="nomod">Cerrar</button>'); render();
+  } catch (x) { m('No se ha podido cargar. (' + (x.code || x.message) + ')', 'err'); }
 }
 function marcarRep(n) {
   const a = ALB.find(x => x.num === n); if (!a || !st.user.dir) return;
@@ -186,17 +199,19 @@ async function arrancar() {
     }, err => console.error(err));
     oirReparto();
     render();
-  } catch (x) { console.error(x); fail('No se puede conectar con la base de datos. Comprueba internet. (' + (x.code || x.message) + ')'); }
+  } catch (x) { console.error(x); if (x.code === 'permission-denied') return activar(); fail('No se puede conectar con la base de datos. Comprueba internet. (' + (x.code || x.message) + ')'); }
 }
 // Cada tablet u ordenador entra una sola vez con la cuenta de la tienda y se queda dentro; después, el PIN de siempre.
 // La cuenta de reparto (el móvil de Carlos) no pasa de aquí: además del aviso, las reglas de Firestore le niegan los datos.
 function activar(m) {
   app.innerHTML = '<h1>Activar este dispositivo</h1><p class="mut">Lo hace Dirección, una sola vez en cada tablet u ordenador.</p><form id="actF" class="card"><label for="acU">Cuenta</label><input id="acU" class="kg" style="width:100%;text-align:left" type="email" autocomplete="username"><label for="acP">Contraseña</label><input id="acP" class="kg" style="width:100%;text-align:left" type="password" autocomplete="current-password">' + (m ? '<div class="err">' + e(m) + '</div>' : '') + '<button class="pri">Activar</button></form>';
   document.getElementById('actF').onsubmit = ev => { ev.preventDefault(); const g = id => document.getElementById(id).value;
-    signInWithEmailAndPassword(auth, g('acU').trim(), g('acP')).catch(x => activar(/network/.test(x.code) ? 'Sin conexión. Prueba otra vez.' : 'Cuenta o contraseña incorrecta.')); };
+    signInWithEmailAndPassword(auth, g('acU').trim(), g('acP')).then(() => location.reload()).catch(x => activar(/network/.test(x.code) ? 'Sin conexión. Prueba otra vez.' : 'Cuenta o contraseña incorrecta.')); };
 }
 onAuthStateChanged(auth, async us => {
-  if (!us || us.isAnonymous) return activar();
+  // Mientras se activan los aparatos, los que aún no tienen cuenta siguen como siempre. Cuando se publiquen las reglas definitivas, la base de datos les dirá que no y saldrá «Activar este dispositivo».
+  if (!us) return signInAnonymously(auth).catch(x => /network/.test(x.code) ? fail('No se puede iniciar la sesión de la app. (' + x.code + ')') : activar());
+  if (us.isAnonymous) return arrancar();
   try {
     const s = await getDoc(doc(db, 'roles', us.uid));
     if (s.exists() && s.data().rol === 'tienda') return arrancar();
@@ -420,6 +435,7 @@ function render() {
     h = '<h1>Usuarios</h1><p class="mut">Cambia el PIN de cada persona o desactiva a quien ya no trabaje (por ejemplo, "Auxiliar" fuera de temporada).</p><div class="card"><table><tr><th>Persona</th><th>Nivel</th><th></th></tr>' + USERS.map((u, i) => '<tr><td>' + e(u.n) + (u.activo ? '' : ' <small class="mut">(desactivado)</small>') + '</td><td>' + (u.dir ? 'Dirección' : 'Equipo') + '</td><td class="n"><button class="sec" style="min-height:44px" data-pin="' + i + '">Cambiar PIN</button> ' + (u.dir ? '' : '<button class="sec" style="min-height:44px" data-act="' + i + '">' + (u.activo ? 'Desactivar' : 'Activar') + '</button>') + '</td></tr>').join('') + '</table></div>';
   }
   app.innerHTML = h;
+  const rf = document.getElementById('rutaF'); if (rf) rf.onchange = () => cargarRuta(rf.files[0]);
   const cm = document.getElementById('cmot'); if (cm) cm.oninput = () => { st.corr.mot = cm.value; };
   const hi = document.getElementById('habin'); if (hi) hi.onkeydown = ev => { if (ev.key === 'Enter') { const b = document.querySelector('[data-a=habadd]'); if (b) b.click(); } };
   const k = document.getElementById('kg'); if (k) { k.oninput = () => { st.kgTxt = k.value; }; k.onkeydown = ev => { if (ev.key === 'Enter') { const kk = Object.keys((cliAct() || {}).kg || {}); st.conc = kk.length === 1 ? kk[0] : null; addP(); } }; }
@@ -518,6 +534,7 @@ document.addEventListener('click', async ev => {
   if (a === 'nomod') return modal('');
   if (a === 'salir') { st = {...st, v:'login', user:null, selU:null, pin:'', cli:null, corr:null, paq:[], vars:[], cnt:{}, msg:''}; return render(); }
   if (['clientes', 'hist', 'precios', 'usuarios', 'ind', 'reparto'].includes(a)) return salirConfirm(() => { st.v = a; });
+  if (a === 'activar') return activar();
   if (a === 'otros') { const k = document.getElementById('kg'); if (k) st.kgTxt = k.value; st.otros = true; return render(); }
   if (a === 'habadd') { const i = document.getElementById('habin'), v = i ? i.value.trim().replace(/[|]/g, '') : ''; if (!v) { if (i) i.focus(); return; } st.hab = v; return render(); }
   if (a === 'cancel') { const k = st.corr; limpia(); st.v = k ? 'hist' : 'clientes'; return render(); }
